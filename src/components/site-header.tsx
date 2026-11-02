@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
-  { label: "Projects", href: "/#projects" },
-  { label: "Skills", href: "/#skills" },
+  { label: "Work", href: "/#work" },
   { label: "Contact", href: "/#contact" },
 ];
 

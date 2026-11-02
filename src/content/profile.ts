@@ -1,9 +1,23 @@
-export const PROFILE = {
+export type Profile = {
+  name: string;
+  /** School and graduation date, shown under the name on the landing section. */
+  education: string;
+  /** The roles Camden is seeking. */
+  seeking: string;
+  email: string;
+  github: string;
+  linkedin: string;
+  /** Site-relative URL of the resume PDF. */
+  resume: string;
+};
+
+// Approved wording (spec, Q17). Never add a phone number here.
+export const PROFILE: Profile = {
   name: "Camden Mann",
-  tagline: "Full-Stack Engineer · Cal Poly SLO '27",
-  bio: "I build production web applications and robotics systems. Comfortable across the stack — REST API design, React frontends, relational databases, and ROS2 simulation.",
+  education: "Computer Science, Cal Poly San Luis Obispo · Graduating June 2028",
+  seeking: "Seeking SWE and backend internships for summer 2028",
   email: "camden.mann0105@gmail.com",
   github: "https://github.com/camdnn",
   linkedin: "https://www.linkedin.com/in/camden-mann-461249328/",
-  resume: "/images/Resume - Camden Mann.pdf",
+  resume: "/camden-mann-resume.pdf",
 };

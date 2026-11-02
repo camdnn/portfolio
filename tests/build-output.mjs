@@ -27,3 +27,23 @@ export function firstFocusable(html) {
   const body = html.slice(html.search(/<body[\s>]/i));
   return body.match(/<(a\s[^>]*href|button|input|select|textarea)[^>]*>/i)?.[0];
 }
+
+/** Text content of an HTML fragment, tags stripped and whitespace collapsed. */
+export function textOf(html) {
+  return html
+    .replace(/<(script|style)[\s>][\s\S]*?<\/\1>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Every `<a>` in `html` as { attrs, href, text }, where `text` is its accessible text. */
+export function anchors(html) {
+  return [...html.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/gi)].map(([, attrs, inner]) => ({
+    attrs,
+    href: attrs.match(/href="([^"]*)"/)?.[1],
+    text: attrs.match(/aria-label="([^"]*)"/)?.[1] ?? textOf(inner),
+  }));
+}

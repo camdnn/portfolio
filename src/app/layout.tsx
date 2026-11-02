@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { themeScript } from "@/components/theme";
+import { PROFILE } from "@/content/profile";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,8 +16,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = `${PROFILE.name} · Portfolio`;
+// Built only from approved profile wording; no new copy.
+const description = `${PROFILE.education}. ${PROFILE.seeking}.`;
+
+// Canonical URL and absolute Open Graph URLs wait on the production domain.
 export const metadata: Metadata = {
-  title: "Portfolio - Camden Mann",
+  title: { default: title, template: `%s · ${PROFILE.name}` },
+  description,
+  openGraph: { title, description, type: "website", siteName: PROFILE.name, locale: "en_US" },
+  twitter: { card: "summary", title, description },
 };
 
 export default function RootLayout({

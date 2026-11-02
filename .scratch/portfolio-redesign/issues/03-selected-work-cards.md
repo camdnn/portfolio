@@ -6,14 +6,16 @@
 
 **Status:** ready-for-agent
 
-- [ ] The content file owns all Selected Work Claims, with wording and facts as in the spec's Implementation Decisions. Exact View Source targets and commit SHAs are in the session handoff, or can be re-verified from the repos.
-- [ ] CalPoly Scheduler shows "15,000+ users with saved schedules (production database)". Constryke may say "AI-driven". Unsupported claims ("consistent high scores", "actively used by students") are gone.
-- [ ] The build fails if Selected Work has fewer than 3 or more than 5 entries, if a View Source is not a GitHub URL, or if it equals the GitHub profile.
-- [ ] With `STRICT_CONTENT` set, the build fails while any pending fact remains.
-- [ ] The old single client page is replaced by server-rendered components, and `framer-motion` and `react-icons` are uninstalled.
-- [ ] Tests assert one View Source per entry (none for a private repo), none pointing at the bare profile, and 3–5 entries.
-- [ ] Lint, build and tests pass.
+- [x] The content file owns all Selected Work Claims, with wording and facts as in the spec's Implementation Decisions. Exact View Source targets and commit SHAs are in the session handoff, or can be re-verified from the repos.
+- [x] CalPoly Scheduler shows "15,000+ users with saved schedules (production database)". Constryke may say "AI-driven". Unsupported claims ("consistent high scores", "actively used by students") are gone.
+- [x] The build fails if Selected Work has fewer than 3 or more than 5 entries, if a View Source is not a GitHub URL, or if it equals the GitHub profile.
+- [x] With `STRICT_CONTENT` set, the build fails while any pending fact remains.
+- [x] The old single client page is replaced by server-rendered components, and `framer-motion` and `react-icons` are uninstalled.
+- [x] Tests assert one View Source per entry (none for a private repo), none pointing at the bare profile, and 3–5 entries.
+- [x] Lint, build and tests pass.
 
 ## Comments
 
 **2026-11-01 (from ticket 01):** `framer-motion` is already uninstalled (it had no remaining imports). Only `react-icons` is left to remove.
+
+**2026-11-01 (implemented on branch `portfolio-redesign`, uncommitted):** `src/content/projects.ts` owns the five Selected Work entries (problem, role, tech, result, View Source, optional live demo and My commits). Facts were re-verified against the repos: Taskflow commit authorship (Roan Morgan: ADS-B producer and dashboard), in-memory duplicate detection (`worker.go` `sync.Map`), the 100-result generator cap (`schedule.js`), and the Constryke branch, contributors and commits. `src/content/content-rules.ts` holds the `Pending`/`needs()` placeholder type and `checkSelectedWork`, which runs when `projects.ts` loads, so a broken rule fails `next build`; `STRICT_CONTENT=1 npm run build` fails today on the NEAT Dino lesson (checked). Cards are server components (`project-card.tsx`, `content-text.tsx`); `react-icons` is uninstalled. The section id is now `#work` and the nav label "Work". Cards are text-only for now: the old images and eager videos are gone, and the screenshot and click-to-play video come back in tickets 05–07. Online Ordering, Algebra Tutor and LLEAP are off the page until ticket 07. New tests: `selected-work` (build output) and `content-rules` (loads the rules module directly via Node's type stripping, to prove the failure cases); `content` gains the strict-mode placeholder check.

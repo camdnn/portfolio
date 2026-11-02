@@ -1,10 +1,6 @@
 import { PROFILE } from "@/content/profile";
-
-const LINKS = [
-  { href: PROFILE.github, label: "GitHub" },
-  { href: PROFILE.linkedin, label: "LinkedIn" },
-  { href: PROFILE.resume, label: "Resume" },
-];
+import { PROFILE_LINKS } from "./profile-links";
+import { TextLink } from "./text-link";
 
 export function SiteFooter() {
   return (
@@ -13,17 +9,15 @@ export function SiteFooter() {
         <span>
           © {new Date().getFullYear()} {PROFILE.name}
         </span>
-        <div className="flex items-center gap-6">
-          {LINKS.map(({ href, label }) => (
-            <a
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          {PROFILE_LINKS.map(({ href, label }) => (
+            <TextLink
               key={label}
               href={href}
-              target="_blank"
-              rel="noreferrer"
               className="transition-colors duration-200 hover:text-accent focus-visible:text-accent"
             >
               {label}
-            </a>
+            </TextLink>
           ))}
         </div>
       </div>
