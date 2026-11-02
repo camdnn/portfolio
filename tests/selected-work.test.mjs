@@ -2,8 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readPage, anchors, textOf } from "./build-output.mjs";
 
-const PROFILE_URL = /^https:\/\/github\.com\/camdnn\/?$/;
-
 function selectedWork() {
   const html = readPage("/");
   const start = html.search(/<section[^>]*\sid="work"/);
@@ -44,8 +42,10 @@ test("every public entry has exactly one View Source link; a private repo has no
 test("no View Source link points at the bare GitHub profile", () => {
   for (const entry of entries()) {
     for (const a of viewSourceLinks(entry)) {
-      assert.match(a.href, /^https:\/\/github\.com\/[^/]+\/[^/]+/, entry.title);
-      assert.doesNotMatch(a.href, PROFILE_URL, entry.title);
+      const url = new URL(a.href.replace(/&amp;/g, "&"));
+      assert.equal(url.hostname, "github.com", entry.title);
+      // github.com/<owner>, with any query or fragment, is a profile, not a repository.
+      assert.ok(url.pathname.split("/").filter(Boolean).length >= 2, `${entry.title}: ${a.href}`);
     }
   }
 });

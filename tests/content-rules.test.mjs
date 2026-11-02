@@ -9,31 +9,36 @@ const entry = (title, viewSource = `https://github.com/camdnn/${title}`) => ({ t
 const three = [entry("a"), entry("b"), entry("c")];
 
 test("accepts 3–5 entries with repository links or a private repo", () => {
-  assert.doesNotThrow(() => checkSelectedWork(three, PROFILE));
-  assert.doesNotThrow(() => checkSelectedWork([...three, entry("d", "private"), entry("e")], PROFILE));
+  assert.doesNotThrow(() => checkSelectedWork(three));
+  assert.doesNotThrow(() => checkSelectedWork([...three, entry("d", "private"), entry("e")]));
 });
 
 test("rejects fewer than 3 or more than 5 entries", () => {
-  assert.throws(() => checkSelectedWork(three.slice(0, 2), PROFILE), /3–5 entries/);
-  assert.throws(() => checkSelectedWork([...three, ...three], PROFILE), /3–5 entries/);
+  assert.throws(() => checkSelectedWork(three.slice(0, 2)), /3–5 entries/);
+  assert.throws(() => checkSelectedWork([...three, ...three]), /3–5 entries/);
 });
 
 test("rejects a View Source that is not a GitHub URL", () => {
   assert.throws(
-    () => checkSelectedWork([...three, entry("x", "https://gitlab.com/camdnn/x")], PROFILE),
+    () => checkSelectedWork([...three, entry("x", "https://gitlab.com/camdnn/x")]),
     /"x".*GitHub/,
   );
-  assert.throws(() => checkSelectedWork([...three, entry("y", "#")], PROFILE), /"y"/);
+  assert.throws(() => checkSelectedWork([...three, entry("y", "#")]), /"y"/);
 });
 
 test("rejects a View Source that is the GitHub profile", () => {
-  assert.throws(() => checkSelectedWork([...three, entry("p", PROFILE)], PROFILE), /"p".*profile/);
-  assert.throws(() => checkSelectedWork([...three, entry("q", `${PROFILE}/`)], PROFILE), /"q".*profile/);
+  assert.throws(() => checkSelectedWork([...three, entry("p", PROFILE)]), /"p".*profile/);
+  assert.throws(() => checkSelectedWork([...three, entry("q", `${PROFILE}/`)]), /"q".*profile/);
+  assert.throws(
+    () => checkSelectedWork([...three, entry("r", `${PROFILE}/?tab=repositories`)]),
+    /"r".*profile/,
+  );
+  assert.throws(() => checkSelectedWork([...three, entry("s", `${PROFILE}#readme`)]), /"s".*profile/);
 });
 
 test("pending facts pass by default and fail in strict mode", () => {
   const pending = [...three, { ...entry("d"), result: needs("approved lesson") }];
-  assert.doesNotThrow(() => checkSelectedWork(pending, PROFILE));
-  assert.throws(() => checkSelectedWork(pending, PROFILE, { strict: true }), /"d".*approved lesson/);
-  assert.doesNotThrow(() => checkSelectedWork(three, PROFILE, { strict: true }));
+  assert.doesNotThrow(() => checkSelectedWork(pending));
+  assert.throws(() => checkSelectedWork(pending, { strict: true }), /"d".*approved lesson/);
+  assert.doesNotThrow(() => checkSelectedWork(three, { strict: true }));
 });

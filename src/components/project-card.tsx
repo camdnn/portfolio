@@ -8,7 +8,7 @@ import { TextLink } from "./text-link";
 const link =
   "inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline focus-visible:underline underline-offset-4";
 
-/** One Selected Work entry: problem, role, tech, result, then its links. */
+/** One Selected Work entry: problem, role and result, then its tech and links. */
 export function ProjectCard({ project }: { project: Project }) {
   const { title, problem, role, tech, result, viewSource, liveUrl, commitsUrl } = project;
   // Names the project for screen reader users, who hear several "View Source" links.

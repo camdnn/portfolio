@@ -22,24 +22,20 @@ type Entry = { title: string; viewSource: string };
 /**
  * Throws, listing every violation, if Selected Work breaks the rules:
  * 3–5 entries, and each View Source is either "private" or a GitHub
- * repository/branch/file URL that isn't the profile. With `strict`, any
- * pending fact is also a violation.
+ * repository/branch/file URL, never a profile. With `strict`, any pending
+ * fact is also a violation.
  */
-export function checkSelectedWork(entries: Entry[], profileUrl: string, { strict = false } = {}) {
+export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
   const errors: string[] = [];
 
   if (entries.length < 3 || entries.length > 5) {
     errors.push(`Selected Work must have 3–5 entries, found ${entries.length}`);
   }
 
-  const profile = profileUrl.replace(/\/+$/, "");
   for (const { title, viewSource } of entries) {
     if (viewSource === "private") continue;
-    if (viewSource.replace(/\/+$/, "") === profile) {
-      errors.push(`"${title}": View Source is the GitHub profile, not a repository`);
-    } else if (!/^https:\/\/github\.com\/[^/]+\/[^/]+/.test(viewSource)) {
-      errors.push(`"${title}": View Source must be a GitHub repository URL, got "${viewSource}"`);
-    }
+    const problem = viewSourceProblem(viewSource);
+    if (problem) errors.push(`"${title}": View Source ${problem}, got "${viewSource}"`);
   }
 
   if (strict) {
@@ -59,4 +55,21 @@ function findPending(value: unknown): Pending[] {
   if (isPending(value)) return [value];
   if (typeof value !== "object" || value === null) return [];
   return Object.values(value).flatMap(findPending);
+}
+
+/** Why `url` can't be a View Source, or undefined if it's a GitHub repository URL. */
+function viewSourceProblem(url: string): string | undefined {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return "must be a GitHub repository URL";
+  }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") {
+    return "must be a GitHub repository URL";
+  }
+  // github.com/<owner> (with any query or fragment) is a profile, not a repository.
+  if (parsed.pathname.split("/").filter(Boolean).length < 2) {
+    return "is a GitHub profile, not a repository";
+  }
 }

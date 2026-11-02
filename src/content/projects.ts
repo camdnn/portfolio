@@ -1,4 +1,3 @@
-import { PROFILE } from "./profile";
 import { checkSelectedWork, needs, type Text } from "./content-rules";
 
 export type Project = {
@@ -79,4 +78,4 @@ export const SELECTED_WORK: Project[] = [
   },
 ];
 
-checkSelectedWork(SELECTED_WORK, PROFILE.github, { strict: Boolean(process.env.STRICT_CONTENT) });
+checkSelectedWork(SELECTED_WORK, { strict: Boolean(process.env.STRICT_CONTENT) });
