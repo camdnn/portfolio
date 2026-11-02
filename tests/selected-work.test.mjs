@@ -64,7 +64,7 @@ test("Constryke links to Camden's branch and commits", () => {
 test("CalPoly Scheduler states its sourced metric and live demo", () => {
   const scheduler = entries().find((e) => e.title === "CalPoly Scheduler");
   assert.match(scheduler.text, /15,000\+ users with saved schedules \(production database\)/);
-  assert.ok(scheduler.links.some((a) => /^Live demo\b/.test(a.text)));
+  assert.ok(scheduler.links.some((a) => /^Live site\b/.test(a.text)));
 });
 
 test("team projects name their co-developers", () => {

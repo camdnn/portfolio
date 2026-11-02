@@ -129,7 +129,7 @@ test("CalPoly Scheduler's Evidence covers the live site, CI, schema, scrapers an
 test("CalPoly Scheduler states its known limitations plainly", () => {
   const { text } = sectionOf(CPS, "Known limitations");
   assert.match(text, /No automated tests/);
-  assert.match(text, /last name/);
+  assert.match(text, /substring match on last name/);
   assert.match(text, /daily scrape is not currently scheduled/);
 });
 

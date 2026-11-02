@@ -167,7 +167,7 @@ function buildSchedules(groups, idx, current, results, limit) {
       ],
       limitations: [
         "No automated tests: CI lints and builds the frontend and only syntax-checks the backend.",
-        "Professors are matched to their ratings by last name, so professors who share a last name can be shown the wrong rating.",
+        "Professors are matched to their ratings by a substring match on last name, so a professor can be shown another professor's rating.",
         "The daily scrape is not currently scheduled: its workflow sits in a nested .github directory that GitHub doesn't run.",
       ],
     },

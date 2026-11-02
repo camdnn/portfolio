@@ -60,7 +60,7 @@ export function ProjectCard({ project }: { project: Project }) {
         {liveUrl && (
           <TextLink href={liveUrl} className={link}>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            Live demo{forTitle}
+            Live site{forTitle}
           </TextLink>
         )}
         {commitsUrl && (
