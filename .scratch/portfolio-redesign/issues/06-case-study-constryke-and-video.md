@@ -6,14 +6,16 @@
 
 **Status:** ready-for-agent
 
-- [ ] A reusable click-to-play video component: poster through `next/image`, an accessible play button labeled with the duration, and the video element mounted only after the click.
-- [ ] The Constryke video is re-encoded (about 720p, H.264, faststart, no audio) to under 4 MB.
-- [ ] The excerpt is verbatim from the pinned branch commit, with a line-anchored link.
-- [ ] Tests assert there is no `<video>` element and no autoplay in prerendered HTML.
-- [ ] Lint, build and tests pass.
+- [x] A reusable click-to-play video component: poster through `next/image`, an accessible play button labeled with the duration, and the video element mounted only after the click.
+- [x] The Constryke video is re-encoded (about 720p, H.264, faststart, no audio) to under 4 MB.
+- [x] The excerpt is verbatim from the pinned branch commit, with a line-anchored link.
+- [x] Tests assert there is no `<video>` element and no autoplay in prerendered HTML.
+- [x] Lint, build and tests pass.
 
 ## Comments
 
 **2026-11-01 (from ticket 04):** A Flagship Project is currently any project with a `caseStudy`, so "every Flagship Project has a complete Case Study" can never fail. When this ticket adds its Case Study, also add an explicit flagship marker (e.g. `flagship: true`) to the Flagship Projects, and make the content rules fail when a marked project has no `caseStudy`. Also update the `CASE_STUDY_ROUTES` assertion in `tests/case-study.test.mjs`.
 
 **2026-11-01 (from ticket 05):** The flagship marker now exists. Add `flagship: true` to Constryke along with its Case Study; the content rules fail if either one is missing. Add `/work/constryke` to the `CASE_STUDY_ROUTES` assertion. The project's optional `media` field already holds a `poster` (src, width, height, alt, rendered through `next/image` on the Case Study page). Add the optional `video` beside it, and render the click-to-play component when it is present.
+
+**2026-11-01 (implementation):** Done. `ClickToPlayVideo` (`src/components/click-to-play-video.tsx`) renders the poster through `next/image` inside a `type="button"` whose accessible name carries the spoken duration ("1 minute 31 seconds"; visible "1:31"). The click mounts `<video controls preload="none" playsInline>` and starts it with `play()` from that click, so there is no `autoplay` attribute; focus moves to the player. It's the second client component, after the theme toggle: the spec's "only client component" can't hold with click-to-mount. `Media.video` is `{ src, durationSeconds }`. Video: 2992x1774 60 fps 23.6 MB → 1280x758 30 fps H.264 CRF 30, faststart, no audio, 2.1 MB. Poster re-exported to 1440x855 (2.8 MB → 0.8 MB). The excerpt is `risk_scoring.py` L76–L93 at `2dca4f0`, checked byte-for-byte; every line there is by camdnn. Added a fourth limitation the repo's own tests document: the lookalike check sees only the first label, so `firstam-title.com` is missed.

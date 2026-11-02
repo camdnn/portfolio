@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, GitCommitHorizontal } from "lucide-react";
 import { isPending } from "@/content/content-rules";
 import { SELECTED_WORK, type CaseStudy, type Project } from "@/content/projects";
 import { GithubMark } from "@/components/brand-icons";
+import { ClickToPlayVideo } from "@/components/click-to-play-video";
 import { ContentText } from "@/components/content-text";
 import { TextLink } from "@/components/text-link";
 
@@ -42,10 +43,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
+const MEDIA_SIZES = "(min-width: 768px) 720px, calc(100vw - 48px)";
+
 const link = "text-accent hover:underline focus-visible:underline underline-offset-4";
 
 export default async function CaseStudyPage(props: Props) {
-  const { title, tech, viewSource, liveUrl, media, caseStudy } = await flagshipFor(props);
+  const { title, tech, viewSource, liveUrl, commitsUrl, media, caseStudy } = await flagshipFor(props);
   const { whatItDoes, whyItMatters, whatCamdenBuilt, excerpt, evidence, limitations } = caseStudy;
   // The content rules guarantee this shape: .../blob/<sha>/<file>#L<start>-L<end>.
   const [, file, start, end] = excerpt.sourceUrl.match(/\/blob\/[0-9a-f]{40}\/([^#]+)#L(\d+)-L(\d+)$/)!;
@@ -78,19 +81,36 @@ export default async function CaseStudyPage(props: Props) {
               Live site
             </TextLink>
           )}
+          {commitsUrl && (
+            <TextLink href={commitsUrl} className={`inline-flex items-center gap-1.5 text-sm font-medium ${link}`}>
+              <GitCommitHorizontal className="h-4 w-4" aria-hidden="true" />
+              My commits
+            </TextLink>
+          )}
         </div>
       </header>
 
-      {media && (
-        <Image
-          src={media.poster.src}
-          width={media.poster.width}
-          height={media.poster.height}
-          alt={media.poster.alt}
-          sizes="(min-width: 768px) 720px, calc(100vw - 48px)"
+      {media?.video ? (
+        <ClickToPlayVideo
+          poster={media.poster}
+          video={media.video}
+          title={title}
+          sizes={MEDIA_SIZES}
           priority
-          className="w-full h-auto rounded-xl border border-line"
+          className="rounded-xl border border-line"
         />
+      ) : (
+        media && (
+          <Image
+            src={media.poster.src}
+            width={media.poster.width}
+            height={media.poster.height}
+            alt={media.poster.alt}
+            sizes={MEDIA_SIZES}
+            priority
+            className="w-full h-auto rounded-xl border border-line"
+          />
+        )
       )}
 
       <Section id="what" heading="What it does">

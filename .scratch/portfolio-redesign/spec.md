@@ -86,7 +86,7 @@ Visual direction:
 **Stack**
 - Keep Next.js (App Router), React, Tailwind v4 and Geist.
 - Remove `framer-motion` and `react-icons`. Keep `lucide-react` for the few icons still needed. GitHub and LinkedIn marks come from the existing `social-icons` component or inline SVG.
-- The site is static and server-rendered. The only client component is the theme toggle.
+- The site is static and server-rendered. The only client components are the theme toggle and the click-to-play video, which must mount `<video>` only after a click.
 
 **Content model**
 - One typed content module owns the profile, Selected Work, the Case Studies and Other work. Components never hard-code Claims.

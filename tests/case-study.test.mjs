@@ -30,7 +30,7 @@ const sectionOf = (route, heading) => {
 const LINE_ANCHORED = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/[^#]+#L\d+-L\d+$/;
 
 test("Case Study pages are generated for Flagship Projects only", () => {
-  assert.deepEqual(CASE_STUDY_ROUTES.toSorted(), ["/work/calpoly-scheduler", "/work/factory-edge-gateway"]);
+  assert.deepEqual(CASE_STUDY_ROUTES.toSorted(), ["/work/calpoly-scheduler", "/work/constryke", "/work/factory-edge-gateway"]);
 });
 
 for (const route of CASE_STUDY_ROUTES) {
@@ -140,4 +140,52 @@ test("CalPoly Scheduler shows an optimized screenshot with dimensions and alt te
   assert.match(img, /width="\d+"/);
   assert.match(img, /height="\d+"/);
   assert.match(img, /src="\/_next\/image\?url=%2Fimages%2Fcalpolyscheduler/, "served through next/image");
+});
+
+const CON = "/work/constryke";
+const CON_BRANCH = "https://github.com/sawyervalin/irvinehacks2026/tree/pdf-text-parsing";
+
+test("Constryke's excerpt is the ABA checksum and lookalike-domain checks", () => {
+  const excerpt = sectionOf(CON, "Code excerpt");
+  const [source] = anchors(excerpt.html).filter((a) => LINE_ANCHORED.test(a.href));
+  assert.equal(
+    source.href,
+    "https://github.com/sawyervalin/irvinehacks2026/blob/2dca4f05f54684d334cc3fcc342a6327c39f3f74/risk_scoring.py#L76-L93",
+  );
+  assert.match(excerpt.text, /def aba_checksum_valid\(routing: str\) -> bool:/);
+  assert.match(excerpt.text, /def is_lookalike_domain\(domain: str\) -> bool:/);
+});
+
+test("Constryke's View Source is Camden's branch, alongside a My commits link", () => {
+  const links = anchors(readPage(CON));
+  assert.ok(links.some((a) => a.href === CON_BRANCH && /View Source/.test(a.text)));
+  assert.ok(
+    links.some((a) => a.href === `${CON_BRANCH.replace("/tree/", "/commits/")}/?author=camdnn` && /My commits/.test(a.text)),
+  );
+});
+
+test("Constryke separates what Camden built from what the team built", () => {
+  const { text } = sectionOf(CON, "What Camden built");
+  for (const part of [/ABA routing checksum/, /lookalike-domain/, /FBI IC3/, /PDF/, /behavioral-context/, /39 scenario tests/]) {
+    assert.match(text, part);
+  }
+  assert.match(text, /Sawyer Valin and Seth built most of the Next\.js frontend and the Chrome extension/);
+});
+
+test("Constryke states its known limitations plainly", () => {
+  const { text } = sectionOf(CON, "Known limitations");
+  assert.match(text, /copied into main rather than merged/);
+  assert.match(text, /No evaluation set/);
+  assert.match(text, /trusted-domain list is fixed/);
+});
+
+test("Constryke's demo is a poster with a play button labeled with its duration", () => {
+  const html = readPage(CON);
+  const button = html.match(/<button\s[^>]*>[\s\S]*?<\/button>/g)?.find((b) => /aria-label="Play[^"]*demo/.test(b));
+  assert.ok(button, "no play button");
+  assert.match(button, /type="button"/);
+  assert.match(button, /aria-label="[^"]*1 minute 31 seconds/);
+  const img = button.match(/<img\s[^>]*>/)?.[0];
+  assert.ok(img, "the poster is inside the button");
+  assert.match(img, /src="\/_next\/image\?url=%2Fimages%2Fconstryke/, "poster served through next/image");
 });

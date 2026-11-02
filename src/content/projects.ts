@@ -21,8 +21,16 @@ export type Project = {
   flagship?: true;
   /** Present only on Flagship Projects. */
   caseStudy?: CaseStudy;
-  /** Shown on the Case Study page. The poster's width and height are its intrinsic size in pixels. */
-  media?: { poster: { src: string; width: number; height: number; alt: string } };
+  /** Shown on the Case Study page. */
+  media?: Media;
+};
+
+/** A poster image, optionally fronting a demo video that loads only when the visitor clicks play. */
+export type Media = {
+  /** `width` and `height` are the image's intrinsic size in pixels. */
+  poster: { src: string; width: number; height: number; alt: string };
+  /** An H.264 MP4 (about 720p, faststart, no audio) under 4 MB. */
+  video?: { src: string; durationSeconds: number };
 };
 
 /** A Flagship Project's Case Study. Every field is required; the content rules check none is empty. */
@@ -195,6 +203,62 @@ function buildSchedules(groups, idx, current, results, limit) {
     // Camden's work isn't attributed on `main` (copied, not merged), so link the branch (Q20).
     viewSource: "https://github.com/sawyervalin/irvinehacks2026/tree/pdf-text-parsing",
     commitsUrl: "https://github.com/sawyervalin/irvinehacks2026/commits/pdf-text-parsing/?author=camdnn",
+    flagship: true,
+    media: {
+      poster: {
+        src: "/images/constryke.png",
+        width: 1440,
+        height: 855,
+        alt: "Constryke's landing page: the headline \"Protect your Future. Scan before you wire.\" beside a 3D house inside a wireframe shield, with Secure My Closing and Install Extension buttons.",
+      },
+      video: { src: "/videos/constryke.mp4", durationSeconds: 91 },
+    },
+    caseStudy: {
+      whatItDoes:
+        "Constryke checks real estate wire instructions for signs of fraud. A user pastes an email, uploads a wire-instruction PDF or sends a message from Gmail through the Chrome extension. Gemini extracts the wire details, the sender and the wording into structured fields. Deterministic checks then score them: the routing number's ABA checksum, lookalike, newly registered or mail-less sender domains, and pressure phrases such as \"do not call to verify\". The result is a risk tier, the rules that fired and recommended next steps.",
+      whyItMatters:
+        "In real estate wire fraud, an attacker sends the buyer convincing wire instructions at the last minute with their own bank details, often from a lookalike of the title company's domain. A deterministic check of the routing number and the sender's domain catches the most common forms without trusting a language model's judgment.",
+      whatCamdenBuilt:
+        "The detection backend on the pdf-text-parsing branch: the deterministic fraud checks (ABA routing checksum, lookalike-domain detection, domain age, MX and email authentication), the risk scoring with weights set from FBI IC3 business email compromise data, the PDF wire parser and its Gemini extraction, the email behavioral-context layer that fuses email and wire signals, and the 39 scenario tests. Sawyer Valin and Seth built most of the Next.js frontend and the Chrome extension.",
+      excerpt: {
+        // Verbatim from the pinned commit (the backslash is escaped); the content rules check the line count matches the anchor.
+        code: `def aba_checksum_valid(routing: str) -> bool:
+    """Return True if routing number passes the ABA mod-10 checksum."""
+    digits = re.sub(r"\\D", "", routing)
+    if len(digits) != 9:
+        return False
+    d = [int(c) for c in digits]
+    return (3*(d[0]+d[3]+d[6]) + 7*(d[1]+d[4]+d[7]) + (d[2]+d[5]+d[8])) % 10 == 0
+
+
+def is_lookalike_domain(domain: str) -> bool:
+    """Return True if domain looks like a typosquat of a known legit domain."""
+    base = domain.lower().split(".")[0]
+    for legit in KNOWN_LEGIT_DOMAINS:
+        if domain.lower() == legit:
+            return False  # exact match — not a lookalike
+        if SequenceMatcher(None, base, legit.split(".")[0]).ratio() > 0.8:
+            return True
+    return False`,
+        language: "python",
+        sourceUrl: "https://github.com/sawyervalin/irvinehacks2026/blob/2dca4f05f54684d334cc3fcc342a6327c39f3f74/risk_scoring.py#L76-L93",
+        explanation:
+          "These two checks run before any model output is trusted. Every real US routing number satisfies a checksum: weight its nine digits 3, 7, 1, 3, 7, 1, 3, 7, 1, and the sum is a multiple of 10. A routing number that fails was mistyped or made up, and the check needs no network call. The lookalike check compares the name before the first dot with each trusted title company, lender and escrow domain, using difflib's similarity ratio, and flags anything above 0.8 that isn't an exact match, such as welsfargo.com or firstamm.com. The tradeoff: it only sees the first label, so firstam-title.com scores about 0.70 and is missed, a case the scenario tests document.",
+      },
+      evidence: [
+        { label: "Scenario tests: the checksum, lookalike domains and end-to-end detection", href: "https://github.com/sawyervalin/irvinehacks2026/blob/2dca4f05f54684d334cc3fcc342a6327c39f3f74/tests/test_detection_scenarios.py" },
+        { label: "Risk weights, most with a one-line reason", href: "https://github.com/sawyervalin/irvinehacks2026/blob/2dca4f05f54684d334cc3fcc342a6327c39f3f74/wire_pdf_parser.py#L404-L418" },
+        { label: "Domain checks: age, lookalike, MX, SPF and DMARC, Safe Browsing", href: "https://github.com/sawyervalin/irvinehacks2026/blob/2dca4f05f54684d334cc3fcc342a6327c39f3f74/domain_verification.py" },
+        { label: "Behavioral context: email signals fused with the wire analysis", href: "https://github.com/sawyervalin/irvinehacks2026/blob/2dca4f05f54684d334cc3fcc342a6327c39f3f74/email_wire_fusion.py" },
+        { label: "On main: the scoring, domain and PDF parsing files copied into backend/venv2/more", href: "https://github.com/sawyervalin/irvinehacks2026/tree/28752a334645be374ade5e91c1cba680b2e2dedf/backend/venv2/more" },
+      ],
+      limitations: [
+        "Camden's branches were copied into main rather than merged, so main credits a teammate; View Source links the branch instead.",
+        "No evaluation set: the risk weights come from FBI IC3 statistics, not measured accuracy on real fraud and real wire instructions.",
+        "The trusted-domain list is fixed, so a lookalike of a company that isn't on it goes unflagged.",
+        "The lookalike check compares only the name before the first dot, so a hyphenated squat such as firstam-title.com is missed.",
+      ],
+    },
   },
   {
     slug: "neat-dino",
