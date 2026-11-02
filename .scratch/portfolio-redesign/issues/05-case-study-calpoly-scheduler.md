@@ -11,3 +11,7 @@
 - [ ] The screenshot is served through `next/image` with explicit dimensions and alt text.
 - [ ] The card links to the Case Study, and the existing Case Study tests cover it.
 - [ ] Lint, build and tests pass.
+
+## Comments
+
+**2026-11-01 (from ticket 04):** A Flagship Project is currently any project with a `caseStudy`, so "every Flagship Project has a complete Case Study" can never fail. When this ticket adds its Case Study, also add an explicit flagship marker (e.g. `flagship: true`) to the Flagship Projects, and make the content rules fail when a marked project has no `caseStudy`. Also update the `CASE_STUDY_ROUTES` assertion in `tests/case-study.test.mjs`.

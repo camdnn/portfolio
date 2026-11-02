@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ExternalLink, GitCommitHorizontal, Lock } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink, GitCommitHorizontal, Lock } from "lucide-react";
 import type { Project } from "@/content/projects";
 import { GithubMark } from "./brand-icons";
 import { ContentText } from "./content-text";
@@ -10,7 +11,7 @@ const link =
 
 /** One Selected Work entry: problem, role and result, then its tech and links. */
 export function ProjectCard({ project }: { project: Project }) {
-  const { title, problem, role, tech, result, viewSource, liveUrl, commitsUrl } = project;
+  const { slug, title, problem, role, tech, result, viewSource, liveUrl, commitsUrl, caseStudy } = project;
   // Names the project for screen reader users, who hear several "View Source" links.
   const forTitle = <span className="sr-only"> for {title}</span>;
 
@@ -49,6 +50,12 @@ export function ProjectCard({ project }: { project: Project }) {
             <GithubMark className="h-4 w-4" aria-hidden="true" />
             View Source{forTitle}
           </TextLink>
+        )}
+        {caseStudy && (
+          <Link href={`/work/${slug}`} className={link}>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            Case study{forTitle}
+          </Link>
         )}
         {liveUrl && (
           <TextLink href={liveUrl} className={link}>

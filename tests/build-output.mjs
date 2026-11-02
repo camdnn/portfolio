@@ -1,13 +1,20 @@
 // Reads the static HTML that `next build` prerenders for each route.
 // This is the single test seam for the site: assert only on what a reviewer
 // or assistive technology would observe in the shipped HTML.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const APP_DIR = join(import.meta.dirname, "..", ".next", "server", "app");
 
-/** Prerendered routes under test. Later tickets add `/work/<slug>` here. */
-export const ROUTES = ["/"];
+/** Every prerendered Case Study route, `/work/<slug>`. */
+export const CASE_STUDY_ROUTES = existsSync(join(APP_DIR, "work"))
+  ? readdirSync(join(APP_DIR, "work"))
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => `/work/${f.slice(0, -".html".length)}`)
+  : [];
+
+/** Prerendered routes under test. */
+export const ROUTES = ["/", ...CASE_STUDY_ROUTES];
 
 export function readPage(route) {
   const file = join(APP_DIR, route === "/" ? "index.html" : `${route}.html`);

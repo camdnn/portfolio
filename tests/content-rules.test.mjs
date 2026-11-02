@@ -42,3 +42,47 @@ test("pending facts pass by default and fail in strict mode", () => {
   assert.throws(() => checkSelectedWork(pending, { strict: true }), /"d".*approved lesson/);
   assert.doesNotThrow(() => checkSelectedWork(three, { strict: true }));
 });
+
+const SOURCE = "https://github.com/camdnn/a/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/main.go#L10-L11";
+const caseStudy = (overrides = {}) => ({
+  whatItDoes: "Does a thing.",
+  whyItMatters: "It matters.",
+  whatCamdenBuilt: "All of it.",
+  excerpt: { code: "line one\nline two", language: "go", sourceUrl: SOURCE, explanation: "Why." },
+  evidence: [{ label: "README", href: "https://github.com/camdnn/a#readme" }],
+  limitations: ["No CI."],
+  ...overrides,
+});
+const withCaseStudy = (cs) => [...three, { ...entry("f"), caseStudy: cs }];
+
+test("accepts a complete Case Study", () => {
+  assert.doesNotThrow(() => checkSelectedWork(withCaseStudy(caseStudy())));
+});
+
+test("rejects a Case Study missing a required section", () => {
+  for (const section of ["whatItDoes", "whyItMatters", "whatCamdenBuilt"]) {
+    assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ [section]: "" }))), new RegExp(`"f".*${section}`));
+    assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ [section]: undefined }))), new RegExp(`"f".*${section}`));
+  }
+  assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ evidence: [] }))), /"f".*Evidence/);
+  assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ limitations: [] }))), /"f".*limitations/);
+  assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ excerpt: undefined }))), /"f".*excerpt/);
+  const noExplanation = caseStudy({ excerpt: { ...caseStudy().excerpt, explanation: "" } });
+  assert.throws(() => checkSelectedWork(withCaseStudy(noExplanation)), /"f".*explanation/);
+});
+
+test("rejects an excerpt that isn't line-anchored at a pinned commit", () => {
+  const withSource = (sourceUrl) => caseStudy({ excerpt: { ...caseStudy().excerpt, sourceUrl } });
+  for (const url of [
+    "https://github.com/camdnn/a/blob/main/main.go#L10-L11", // branch, not a commit
+    "https://github.com/camdnn/a/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/main.go", // no lines
+    "https://github.com/camdnn/a/blob/5799909/main.go#L10-L11", // abbreviated SHA
+  ]) {
+    assert.throws(() => checkSelectedWork(withCaseStudy(withSource(url))), /"f".*pinned commit/, url);
+  }
+});
+
+test("rejects an excerpt whose line count doesn't match its line range", () => {
+  const threeLines = caseStudy({ excerpt: { ...caseStudy().excerpt, code: "a\nb\nc" } });
+  assert.throws(() => checkSelectedWork(withCaseStudy(threeLines)), /"f".*3 lines.*L10-L11/);
+});
