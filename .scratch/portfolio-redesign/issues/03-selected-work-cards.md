@@ -13,3 +13,7 @@
 - [ ] The old single client page is replaced by server-rendered components, and `framer-motion` and `react-icons` are uninstalled.
 - [ ] Tests assert one View Source per entry (none for a private repo), none pointing at the bare profile, and 3–5 entries.
 - [ ] Lint, build and tests pass.
+
+## Comments
+
+**2026-11-01 (from ticket 01):** `framer-motion` is already uninstalled (it had no remaining imports). Only `react-icons` is left to remove.

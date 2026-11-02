@@ -14,3 +14,7 @@
 - [ ] Title, description, Open Graph and Twitter metadata are set. The canonical URL waits on the production domain (open item).
 - [ ] Tests assert that the landing links to the resume PDF, GitHub, LinkedIn and `mailto:`.
 - [ ] Lint, build and tests pass.
+
+## Comments
+
+**2026-11-01 (from ticket 01):** `src/content/profile.ts` already exists, but it only holds the *old* copy moved out of `page.tsx` so the shared footer could use it. Replace the tagline ("Cal Poly SLO '27") and the bio (banned "I build…"), add the type, and drop `PROFILE.bio`.
