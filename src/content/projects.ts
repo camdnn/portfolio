@@ -17,8 +17,12 @@ export type Project = {
   liveUrl?: string;
   /** Camden's commits, for team repositories where `main` doesn't show them. */
   commitsUrl?: string;
+  /** Marks a Flagship Project; the content rules require it to have a Case Study. */
+  flagship?: true;
   /** Present only on Flagship Projects. */
   caseStudy?: CaseStudy;
+  /** Shown on the Case Study page. The poster's width and height are its intrinsic size in pixels. */
+  media?: { poster: { src: string; width: number; height: number; alt: string } };
 };
 
 /** A Flagship Project's Case Study. Every field is required; the content rules check none is empty. */
@@ -51,6 +55,7 @@ export const SELECTED_WORK: Project[] = [
     result:
       "Offsets are committed only after the SQLite write and rows are keyed by sequence number, so a crash replays records that are then ignored, and a replay test proves it. Designed and containerized for a Raspberry Pi 4; hardware deployment in progress.",
     viewSource: "https://github.com/camdnn/factory-edge-gateway",
+    flagship: true,
     caseStudy: {
       whatItDoes:
         "A Go edge agent polls an MTConnect agent for every machine observation and writes each one to Kafka, keyed by machine so each machine's events stay in order. A consumer on a laptop reads them over Tailscale, stores them in SQLite and serves a live status board with each machine's execution state, spindle speed, part count and alarms.",
@@ -106,6 +111,66 @@ export const SELECTED_WORK: Project[] = [
       "15,000+ users with saved schedules (production database). Tradeoff: the generator stops after 100 conflict-free combinations to stay fast, so it can miss the best-rated schedule.",
     viewSource: "https://github.com/camdnn/CalPolySchedule",
     liveUrl: "https://www.calpolyscheduler.com/",
+    flagship: true,
+    media: {
+      poster: {
+        src: "/images/calpolyscheduler.png",
+        width: 1440,
+        height: 920,
+        alt: "The scheduler, branded Mustang Scheduler in this capture, with CSC 307, CSC 321 and CSC 453 selected and their sections locked: one generated schedule lists each section with its professor's rating, a 3.68 average, and a weekly calendar of the class times.",
+      },
+    },
+    caseStudy: {
+      whatItDoes:
+        "Students pick a term and their courses, set filters such as a minimum professor rating, open seats only, days and blocked times, and lock any sections they want to keep. The site generates conflict-free schedules, ranked by professor rating, and shows each on a weekly calendar. Data flows scrape → PostgreSQL → Express → React: Scrapy spiders load Cal Poly's course offerings and Polyratings professor ratings into PostgreSQL, an Express API joins the two and generates the schedules, and a React frontend on Cloudflare Pages calls the API.",
+      whyItMatters:
+        "Cal Poly students piece together a schedule by checking course sections, time conflicts and professor ratings on separate sites. CalPoly Scheduler puts them in one place and does the conflict checking, and it has 15,000+ users with saved schedules (source: production database).",
+      whatCamdenBuilt:
+        "All of it, solo: the Scrapy spiders for course offerings and professor ratings, the PostgreSQL schema, the Express API and its backtracking schedule generator, and the React frontend.",
+      excerpt: {
+        // Verbatim from the pinned commit (the backtick is escaped); the content rules check the line count matches the anchor.
+        code: `// Two sections conflict when they share a day AND their times overlap
+function sectionsConflict(a, b) {
+  if (!a.days || !b.days || !a.start_time || !b.start_time || !a.end_time || !b.end_time) return false;
+  const aDays = new Set(a.days.split(""));
+  if (!b.days.split("").some((d) => aDays.has(d))) return false;
+  return a.start_time < b.end_time && b.start_time < a.end_time;
+}
+
+// Backtracking combination builder — stops at \`limit\` results
+function buildSchedules(groups, idx, current, results, limit) {
+  // Guardrail: prevents combinatorial explosion from large course sets.
+  if (results.length >= limit) return;
+  // Base case: one choice picked from each group => complete schedule.
+  if (idx === groups.length) { results.push([...current]); return; }
+  for (const section of groups[idx]) {
+    // Add this candidate only if it doesn't overlap existing picks.
+    if (!current.some((s) => sectionsConflict(s, section))) {
+      current.push(section);
+      buildSchedules(groups, idx + 1, current, results, limit);
+      current.pop();
+      if (results.length >= limit) return;
+    }
+  }
+}`,
+        language: "javascript",
+        sourceUrl: "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/backend/routes/schedule.js#L131-L154",
+        explanation:
+          "Before the search, the API groups the candidate sections by course component: each lecture, lab or activity of a course is one group, and a schedule picks one section from each. It seeds the schedule with the student's locked sections and skips their groups. buildSchedules then walks the groups depth-first and adds a section only if it doesn't clash with one already picked, so a conflicting branch is pruned as soon as it appears instead of after a full combination is built. It stops after 100 complete schedules to keep response times predictable. Those are ranked by average professor rating, and the top 15 are returned. The tradeoff: the search keeps the first 100 schedules it finds, not the 100 best, so the cap can miss the best-rated schedule.",
+      },
+      evidence: [
+        { label: "The live site", href: "https://www.calpolyscheduler.com/" },
+        { label: "CI workflow: frontend lint and build, backend syntax check", href: "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/.github/workflows/ci.yml" },
+        { label: "Database schema: terms, course offerings and professor ratings", href: "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/database/setup.sql" },
+        { label: "Scrapers: the course offerings and Polyratings spiders", href: "https://github.com/camdnn/CalPolySchedule/tree/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/scrapers/scrapers/spiders" },
+        { label: "Commit history", href: "https://github.com/camdnn/CalPolySchedule/commits/main" },
+      ],
+      limitations: [
+        "No automated tests: CI lints and builds the frontend and only syntax-checks the backend.",
+        "Professors are matched to their ratings by last name, so professors who share a last name can be shown the wrong rating.",
+        "The daily scrape is not currently scheduled: its workflow sits in a nested .github directory that GitHub doesn't run.",
+      ],
+    },
   },
   {
     slug: "distributed-kafka-taskflow",

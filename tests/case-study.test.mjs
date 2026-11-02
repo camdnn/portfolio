@@ -30,7 +30,7 @@ const sectionOf = (route, heading) => {
 const LINE_ANCHORED = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/[^#]+#L\d+-L\d+$/;
 
 test("Case Study pages are generated for Flagship Projects only", () => {
-  assert.deepEqual(CASE_STUDY_ROUTES, ["/work/factory-edge-gateway"]);
+  assert.deepEqual(CASE_STUDY_ROUTES.toSorted(), ["/work/calpoly-scheduler", "/work/factory-edge-gateway"]);
 });
 
 for (const route of CASE_STUDY_ROUTES) {
@@ -52,16 +52,16 @@ for (const route of CASE_STUDY_ROUTES) {
     assert.ok(anchors(evidence.html).length >= 1);
   });
 
+  test(`the Selected Work card links to ${route}`, () => {
+    assert.ok(anchors(readPage("/")).some((a) => a.href === route && /Case study/.test(a.text)));
+  });
+
   test(`${route} links back to Selected Work`, () => {
     assert.ok(anchors(readPage(route)).some((a) => a.href === "/#work" && /Selected Work/.test(a.text)));
   });
 }
 
 const FEG = "/work/factory-edge-gateway";
-
-test("the Factory Edge Gateway card links to its Case Study", () => {
-  assert.ok(anchors(readPage("/")).some((a) => a.href === FEG && /Factory Edge Gateway/.test(a.text)));
-});
 
 test("Factory Edge Gateway's excerpt is the commit-after-write consumer loop", () => {
   const excerpt = sectionOf(FEG, "Code excerpt");
@@ -93,4 +93,51 @@ test("Factory Edge Gateway states its known limitations plainly", () => {
 
 test("Factory Edge Gateway doesn't mention AI-assisted commits", () => {
   assert.doesNotMatch(textOf(readPage(FEG)), /\bAI\b|Claude|Copilot|assisted/i);
+});
+
+const CPS = "/work/calpoly-scheduler";
+
+test("CalPoly Scheduler's excerpt is the backtracking schedule generator", () => {
+  const excerpt = sectionOf(CPS, "Code excerpt");
+  const [source] = anchors(excerpt.html).filter((a) => LINE_ANCHORED.test(a.href));
+  assert.equal(
+    source.href,
+    "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/backend/routes/schedule.js#L131-L154",
+  );
+  assert.match(excerpt.text, /function sectionsConflict\(a, b\)/);
+  assert.match(excerpt.text, /function buildSchedules\(groups, idx, current, results, limit\)/);
+  for (const idea of [/course component/, /locked sections/, /100/, /top 15/, /average professor rating/, /miss the best/]) {
+    assert.match(excerpt.text, idea);
+  }
+});
+
+test("CalPoly Scheduler states its metric exactly, with its source", () => {
+  assert.match(textOf(readPage(CPS)), /15,000\+ users with saved schedules \(source: production database\)/);
+});
+
+test("CalPoly Scheduler links to its live site", () => {
+  assert.ok(anchors(readPage(CPS)).some((a) => a.href === "https://www.calpolyscheduler.com/"));
+});
+
+test("CalPoly Scheduler's Evidence covers the live site, CI, schema, scrapers and history", () => {
+  const labels = anchors(sectionOf(CPS, "Evidence").html).map((a) => a.text);
+  for (const expected of [/live site/i, /CI workflow/, /database schema/i, /scrapers/i, /commit history/i]) {
+    assert.ok(labels.some((l) => expected.test(l)), `missing ${expected} in ${labels.join(" | ")}`);
+  }
+});
+
+test("CalPoly Scheduler states its known limitations plainly", () => {
+  const { text } = sectionOf(CPS, "Known limitations");
+  assert.match(text, /No automated tests/);
+  assert.match(text, /last name/);
+  assert.match(text, /daily scrape is not currently scheduled/);
+});
+
+test("CalPoly Scheduler shows an optimized screenshot with dimensions and alt text", () => {
+  const img = readPage(CPS).match(/<img\s[^>]*>/)?.[0];
+  assert.ok(img, "no <img>");
+  assert.match(img, /alt="[^"]{20,}"/);
+  assert.match(img, /width="\d+"/);
+  assert.match(img, /height="\d+"/);
+  assert.match(img, /src="\/_next\/image\?url=%2Fimages%2Fcalpolyscheduler/, "served through next/image");
 });

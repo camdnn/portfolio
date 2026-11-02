@@ -15,3 +15,5 @@
 ## Comments
 
 **2026-11-01 (from ticket 04):** A Flagship Project is currently any project with a `caseStudy`, so "every Flagship Project has a complete Case Study" can never fail. When this ticket adds its Case Study, also add an explicit flagship marker (e.g. `flagship: true`) to the Flagship Projects, and make the content rules fail when a marked project has no `caseStudy`. Also update the `CASE_STUDY_ROUTES` assertion in `tests/case-study.test.mjs`.
+
+**2026-11-01 (from ticket 05):** The flagship marker now exists. Add `flagship: true` to Constryke along with its Case Study; the content rules fail if either one is missing. Add `/work/constryke` to the `CASE_STUDY_ROUTES` assertion. The project's optional `media` field already holds a `poster` (src, width, height, alt, rendered through `next/image` on the Case Study page). Add the optional `video` beside it, and render the click-to-play component when it is present.

@@ -53,7 +53,7 @@ const caseStudy = (overrides = {}) => ({
   limitations: ["No CI."],
   ...overrides,
 });
-const withCaseStudy = (cs) => [...three, { ...entry("f"), caseStudy: cs }];
+const withCaseStudy = (cs) => [...three, { ...entry("f"), flagship: true, caseStudy: cs }];
 
 test("accepts a complete Case Study", () => {
   assert.doesNotThrow(() => checkSelectedWork(withCaseStudy(caseStudy())));
@@ -85,4 +85,9 @@ test("rejects an excerpt that isn't line-anchored at a pinned commit", () => {
 test("rejects an excerpt whose line count doesn't match its line range", () => {
   const threeLines = caseStudy({ excerpt: { ...caseStudy().excerpt, code: "a\nb\nc" } });
   assert.throws(() => checkSelectedWork(withCaseStudy(threeLines)), /"f".*3 lines.*L10-L11/);
+});
+
+test("rejects a Flagship Project without a Case Study, and a Case Study on a non-Flagship Project", () => {
+  assert.throws(() => checkSelectedWork([...three, { ...entry("g"), flagship: true }]), /"g".*Flagship Project.*no Case Study/);
+  assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy()).map((e) => ({ ...e, flagship: undefined }))), /"f".*not a Flagship Project/);
 });

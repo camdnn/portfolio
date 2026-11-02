@@ -6,12 +6,14 @@
 
 **Status:** ready-for-agent
 
-- [ ] The excerpt is verbatim from the pinned commit, with a line-anchored link.
-- [ ] The metric reads exactly "15,000+ users with saved schedules" with its source.
-- [ ] The screenshot is served through `next/image` with explicit dimensions and alt text.
-- [ ] The card links to the Case Study, and the existing Case Study tests cover it.
-- [ ] Lint, build and tests pass.
+- [x] The excerpt is verbatim from the pinned commit, with a line-anchored link.
+- [x] The metric reads exactly "15,000+ users with saved schedules" with its source.
+- [x] The screenshot is served through `next/image` with explicit dimensions and alt text.
+- [x] The card links to the Case Study, and the existing Case Study tests cover it.
+- [x] Lint, build and tests pass.
 
 ## Comments
 
 **2026-11-01 (from ticket 04):** A Flagship Project is currently any project with a `caseStudy`, so "every Flagship Project has a complete Case Study" can never fail. When this ticket adds its Case Study, also add an explicit flagship marker (e.g. `flagship: true`) to the Flagship Projects, and make the content rules fail when a marked project has no `caseStudy`. Also update the `CASE_STUDY_ROUTES` assertion in `tests/case-study.test.mjs`.
+
+**2026-11-01 (implemented on branch `portfolio-redesign`):** Projects now carry `flagship: true`, and `checkSelectedWork` fails when a Flagship Project has no Case Study, or when a Case Study sits on a project that isn't marked. Factory Edge Gateway and CalPoly Scheduler are marked; Constryke isn't yet, since its Case Study is ticket 06. The excerpt is `CalPolySchedule/EasyApps/backend/routes/schedule.js` L131–154 at `6f319e92d02c7740d411dc71b9392c5771384224`, and the prerendered code matched a clone of that commit byte-for-byte (the backtick in its comment is escaped in the source string). The metric is in "Why it matters" as "15,000+ users with saved schedules (source: production database)". A new optional `media` on a project (the spec's "poster image plus an optional video", poster only for now) renders its poster on the Case Study page through `next/image`, with explicit width, height and alt text. `public/images/calpolyscheduler.png` was re-exported from 3010×1866 (595 KB) to 1440×920 (271 KB), cropped slightly to remove a browser-extension overlay at the right edge. The capture is branded "Mustang Scheduler", and the alt text says so. The Case Study header also links to the live site. Tests: the card-to-Case Study link check now runs for every Case Study route, `CASE_STUDY_ROUTES` lists both pages, and there are CalPoly cases for the excerpt and its explanation, the metric, the live link, Evidence, limitations and the screenshot.

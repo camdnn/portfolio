@@ -19,12 +19,13 @@ export function isPending(value: unknown): value is Pending {
 }
 
 /** The minimum shape of a Selected Work entry that the rules inspect. */
-type Entry = { title: string; viewSource: string; caseStudy?: CaseStudy };
+type Entry = { title: string; viewSource: string; flagship?: true; caseStudy?: CaseStudy };
 
 /**
  * Throws, listing every violation, if Selected Work breaks the rules:
  * 3–5 entries, each View Source is either "private" or a GitHub
- * repository/branch/file URL, never a profile, and every Case Study is
+ * repository/branch/file URL, never a profile, every Flagship Project
+ * (and only a Flagship Project) has a Case Study, and every Case Study is
  * complete. With `strict`, any pending fact is also a violation.
  */
 export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
@@ -40,7 +41,9 @@ export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
     if (problem) errors.push(`"${title}": View Source ${problem}, got "${viewSource}"`);
   }
 
-  for (const { title, caseStudy } of entries) {
+  for (const { title, flagship, caseStudy } of entries) {
+    if (flagship && !caseStudy) errors.push(`"${title}": a Flagship Project needs a Case Study, found no Case Study`);
+    if (!flagship && caseStudy) errors.push(`"${title}": has a Case Study but is not a Flagship Project`);
     if (caseStudy) errors.push(...caseStudyProblems(caseStudy).map((p) => `"${title}": Case Study ${p}`));
   }
 

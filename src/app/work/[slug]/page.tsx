@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { isPending } from "@/content/content-rules";
 import { SELECTED_WORK, type CaseStudy, type Project } from "@/content/projects";
 import { GithubMark } from "@/components/brand-icons";
@@ -44,7 +45,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const link = "text-accent hover:underline focus-visible:underline underline-offset-4";
 
 export default async function CaseStudyPage(props: Props) {
-  const { title, tech, viewSource, caseStudy } = await flagshipFor(props);
+  const { title, tech, viewSource, liveUrl, media, caseStudy } = await flagshipFor(props);
   const { whatItDoes, whyItMatters, whatCamdenBuilt, excerpt, evidence, limitations } = caseStudy;
   // The content rules guarantee this shape: .../blob/<sha>/<file>#L<start>-L<end>.
   const [, file, start, end] = excerpt.sourceUrl.match(/\/blob\/[0-9a-f]{40}\/([^#]+)#L(\d+)-L(\d+)$/)!;
@@ -64,13 +65,33 @@ export default async function CaseStudyPage(props: Props) {
             </li>
           ))}
         </ul>
-        {viewSource !== "private" && (
-          <TextLink href={viewSource} className={`inline-flex items-center gap-1.5 text-sm font-semibold ${link}`}>
-            <GithubMark className="h-4 w-4" aria-hidden="true" />
-            View Source
-          </TextLink>
-        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {viewSource !== "private" && (
+            <TextLink href={viewSource} className={`inline-flex items-center gap-1.5 text-sm font-semibold ${link}`}>
+              <GithubMark className="h-4 w-4" aria-hidden="true" />
+              View Source
+            </TextLink>
+          )}
+          {liveUrl && (
+            <TextLink href={liveUrl} className={`inline-flex items-center gap-1.5 text-sm font-medium ${link}`}>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              Live site
+            </TextLink>
+          )}
+        </div>
       </header>
+
+      {media && (
+        <Image
+          src={media.poster.src}
+          width={media.poster.width}
+          height={media.poster.height}
+          alt={media.poster.alt}
+          sizes="(min-width: 768px) 720px, calc(100vw - 48px)"
+          priority
+          className="w-full h-auto rounded-xl border border-line"
+        />
+      )}
 
       <Section id="what" heading="What it does">
         <p>
