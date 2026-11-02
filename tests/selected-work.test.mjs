@@ -55,7 +55,7 @@ test("NEAT Dino is marked as a private repo", () => {
   assert.match(dino.text, /Private repo/);
 });
 
-test("Constryke links to Camden's branch and commits", () => {
+test("Constryke links to the site owner's branch and commits", () => {
   const constryke = entries().find((e) => e.title === "Constryke");
   assert.equal(viewSourceLinks(constryke)[0].href, "https://github.com/sawyervalin/irvinehacks2026/tree/pdf-text-parsing");
   assert.ok(constryke.links.some((a) => /^My commits\b/.test(a.text)));
@@ -63,7 +63,7 @@ test("Constryke links to Camden's branch and commits", () => {
 
 test("CalPoly Scheduler states its sourced metric and live demo", () => {
   const scheduler = entries().find((e) => e.title === "CalPoly Scheduler");
-  assert.match(scheduler.text, /15,000\+ users with saved schedules \(production database\)/);
+  assert.match(scheduler.text, /15,000\+ users with saved schedules \(source: production database\)/);
   assert.ok(scheduler.links.some((a) => /^Live site\b/.test(a.text)));
 });
 

@@ -2,7 +2,7 @@
 
 **What to build:** Camden can maintain the site without rediscovering how it works, and the finished site meets the spec's quality bar.
 
-**Blocked by:** 05, 06, 07
+**Blocked by:** 05, 06, 07, 09
 
 **Status:** ready-for-agent
 

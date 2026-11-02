@@ -47,7 +47,7 @@ const SOURCE = "https://github.com/camdnn/a/blob/5799909aa78c28cbb9379dc49b9e0f1
 const caseStudy = (overrides = {}) => ({
   whatItDoes: "Does a thing.",
   whyItMatters: "It matters.",
-  whatCamdenBuilt: "All of it.",
+  whatIBuilt: "All of it.",
   excerpt: { code: "line one\nline two", language: "go", sourceUrl: SOURCE, explanation: "Why." },
   evidence: [{ label: "README", href: "https://github.com/camdnn/a#readme" }],
   limitations: ["No CI."],
@@ -60,7 +60,7 @@ test("accepts a complete Case Study", () => {
 });
 
 test("rejects a Case Study missing a required section", () => {
-  for (const section of ["whatItDoes", "whyItMatters", "whatCamdenBuilt"]) {
+  for (const section of ["whatItDoes", "whyItMatters", "whatIBuilt"]) {
     assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ [section]: "" }))), new RegExp(`"f".*${section}`));
     assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy({ [section]: undefined }))), new RegExp(`"f".*${section}`));
   }
@@ -90,4 +90,25 @@ test("rejects an excerpt whose line count doesn't match its line range", () => {
 test("rejects a Flagship Project without a Case Study, and a Case Study on a non-Flagship Project", () => {
   assert.throws(() => checkSelectedWork([...three, { ...entry("g"), flagship: true }]), /"g".*Flagship Project.*no Case Study/);
   assert.throws(() => checkSelectedWork(withCaseStudy(caseStudy()).map((e) => ({ ...e, flagship: undefined }))), /"f".*not a Flagship Project/);
+});
+
+const words = (n) => Array(n).fill("word").join(" ");
+
+test("rejects card copy over its word budget, counting a pending value's draft", () => {
+  const card = (fields) => [...three, { ...entry("w"), ...fields }];
+  assert.doesNotThrow(() => checkSelectedWork(card({ problem: words(20), role: words(25), result: words(25) })));
+  assert.throws(() => checkSelectedWork(card({ problem: words(21) })), /"w": problem has 21 words, over 20/);
+  assert.throws(() => checkSelectedWork(card({ role: `${words(25)} 15,000+` })), /"w": role has 26 words, over 25/);
+  assert.throws(() => checkSelectedWork(card({ result: needs("x", words(26)) })), /"w": result has 26 words, over 25/);
+  assert.doesNotThrow(() => checkSelectedWork(card({ result: needs(words(40)) })));
+});
+
+test("rejects Case Study copy over its word budget", () => {
+  const over = (overrides) => () => checkSelectedWork(withCaseStudy(caseStudy(overrides)));
+  assert.doesNotThrow(over({ whatItDoes: words(60), limitations: [words(20)] }));
+  for (const section of ["whatItDoes", "whyItMatters", "whatIBuilt"]) {
+    assert.throws(over({ [section]: words(61) }), new RegExp(`"f": Case Study ${section} has 61 words, over 60`));
+  }
+  assert.throws(over({ excerpt: { ...caseStudy().excerpt, explanation: words(81) } }), /"f": Case Study excerpt explanation has 81 words, over 80/);
+  assert.throws(over({ limitations: ["Short.", words(21)] }), /"f": Case Study limitation 2 has 21 words, over 20/);
 });

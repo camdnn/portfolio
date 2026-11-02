@@ -16,6 +16,12 @@ for (const route of ROUTES) {
     );
   });
 
+  test(`${route} speaks in the first person: "Camden" appears only in the full name`, () => {
+    // Visible text, attributes, titles and metadata; scripts only carry the same copy again.
+    const html = readPage(route).replace(/<script[\s>][\s\S]*?<\/script>/gi, "");
+    assert.doesNotMatch(html, /Camden(?! Mann)/);
+  });
+
   test(`${route} ships no "[Needs:" placeholder when STRICT_CONTENT is set`, { skip: !process.env.STRICT_CONTENT }, () => {
     assert.doesNotMatch(textOf(readPage(route)), /\[Needs:/);
   });

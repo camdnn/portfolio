@@ -2,9 +2,9 @@
 // Kept free of path aliases and runtime imports so the tests can load it
 // directly with Node's type stripping.
 
-import type { CaseStudy } from "./projects";
+import type { CaseStudy, Project } from "./projects";
 
-/** A fact still waiting on Camden. Renders as a visible "[Needs: …]" label. */
+/** A fact still waiting on the site owner. Renders as a visible "[Needs: …]" label. */
 export type Pending = { needs: string; draft?: string };
 
 /** Display text that may still be pending. */
@@ -19,14 +19,34 @@ export function isPending(value: unknown): value is Pending {
 }
 
 /** The minimum shape of a Selected Work entry that the rules inspect. */
-type Entry = { title: string; viewSource: string; flagship?: true; caseStudy?: CaseStudy };
+type Entry = Pick<Project, "title" | "viewSource" | "flagship" | "caseStudy"> &
+  Partial<Pick<Project, "problem" | "role" | "result">>;
+
+/** Word budgets, sized for a recruiter's 15–30 second scan. */
+const CARD_BUDGETS = { problem: 20, role: 25, result: 25 } as const;
+const SECTION_BUDGET = 60;
+const EXPLANATION_BUDGET = 80;
+const LIMITATION_BUDGET = 20;
+
+/** Words separated by whitespace; a pending value counts its draft, or nothing without one. */
+function wordCount(value: unknown): number {
+  const text = isPending(value) ? (value.draft ?? "") : typeof value === "string" ? value : "";
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+/** A violation if `value` is longer than `budget` words. */
+function overBudget(name: string, value: unknown, budget: number): string[] {
+  const count = wordCount(value);
+  return count > budget ? [`${name} has ${count} words, over ${budget}`] : [];
+}
 
 /**
  * Throws, listing every violation, if Selected Work breaks the rules:
  * 3–5 entries, each View Source is either "private" or a GitHub
  * repository/branch/file URL, never a profile, every Flagship Project
  * (and only a Flagship Project) has a Case Study, and every Case Study is
- * complete. With `strict`, any pending fact is also a violation.
+ * complete, and no copy is over its word budget. With `strict`, any
+ * pending fact is also a violation.
  */
 export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
   const errors: string[] = [];
@@ -39,6 +59,12 @@ export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
     if (viewSource === "private") continue;
     const problem = viewSourceProblem(viewSource);
     if (problem) errors.push(`"${title}": View Source ${problem}, got "${viewSource}"`);
+  }
+
+  for (const entry of entries) {
+    for (const [field, budget] of Object.entries(CARD_BUDGETS) as [keyof typeof CARD_BUDGETS, number][]) {
+      errors.push(...overBudget(field, entry[field], budget).map((p) => `"${entry.title}": ${p}`));
+    }
   }
 
   for (const { title, flagship, caseStudy } of entries) {
@@ -68,9 +94,11 @@ function caseStudyProblems(cs: Partial<CaseStudy>): string[] {
   const problems: string[] = [];
   const present = (value: unknown) => isPending(value) || (typeof value === "string" && value.trim() !== "");
 
-  for (const section of ["whatItDoes", "whyItMatters", "whatCamdenBuilt"] as const) {
+  for (const section of ["whatItDoes", "whyItMatters", "whatIBuilt"] as const) {
     if (!present(cs[section])) problems.push(`is missing ${section}`);
+    problems.push(...overBudget(section, cs[section], SECTION_BUDGET));
   }
+  cs.limitations?.forEach((limitation, i) => problems.push(...overBudget(`limitation ${i + 1}`, limitation, LIMITATION_BUDGET)));
   if (!cs.evidence?.length) problems.push("has no Evidence");
   if (!cs.limitations?.length) problems.push("has no known limitations");
 
@@ -78,6 +106,7 @@ function caseStudyProblems(cs: Partial<CaseStudy>): string[] {
   if (!excerpt) return [...problems, "has no excerpt"];
   if (!present(excerpt.code)) problems.push("excerpt has no code");
   if (!present(excerpt.explanation)) problems.push("excerpt has no explanation");
+  problems.push(...overBudget("excerpt explanation", excerpt.explanation, EXPLANATION_BUDGET));
   const lines = excerpt.sourceUrl?.match(PINNED_LINES);
   if (!lines) {
     problems.push(`excerpt must link to a line range at a pinned commit, got "${excerpt.sourceUrl}"`);

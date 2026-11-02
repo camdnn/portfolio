@@ -2,7 +2,7 @@ export type Profile = {
   name: string;
   /** School and graduation date, shown under the name on the landing section. */
   education: string;
-  /** The roles Camden is seeking. */
+  /** The roles the site owner is seeking. */
   seeking: string;
   email: string;
   github: string;

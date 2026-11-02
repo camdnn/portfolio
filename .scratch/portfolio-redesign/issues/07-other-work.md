@@ -14,3 +14,5 @@
 ## Comments
 
 **2026-11-01 (from ticket 06):** Reuse `ClickToPlayVideo` for the Online Ordering Platform and Algebra Learning Platform demos: pass `poster`, `video: { src, durationSeconds }`, `title` and `sizes`. `tests/media.test.mjs` already asserts no `<video>` and no `autoplay` on every prerendered route; extend its size/faststart check to the re-encoded videos.
+
+**2026-11-01 (from ticket 09):** Write the Other work lines in the first person and keep each one short. Ticket 09 adds word budgets to the content rules for Selected Work and Case Studies.

@@ -5,7 +5,7 @@ import { CASE_STUDY_ROUTES, readPage, anchors, textOf } from "./build-output.mjs
 const REQUIRED_SECTIONS = [
   "What it does",
   "Why it matters",
-  "What Camden built",
+  "What I built",
   "Code excerpt",
   "Evidence",
   "Known limitations",
@@ -156,7 +156,7 @@ test("Constryke's excerpt is the ABA checksum and lookalike-domain checks", () =
   assert.match(excerpt.text, /def is_lookalike_domain\(domain: str\) -> bool:/);
 });
 
-test("Constryke's View Source is Camden's branch, alongside a My commits link", () => {
+test("Constryke's View Source is the site owner's branch, alongside a My commits link", () => {
   const links = anchors(readPage(CON));
   assert.ok(links.some((a) => a.href === CON_BRANCH && /View Source/.test(a.text)));
   assert.ok(
@@ -164,8 +164,8 @@ test("Constryke's View Source is Camden's branch, alongside a My commits link", 
   );
 });
 
-test("Constryke separates what Camden built from what the team built", () => {
-  const { text } = sectionOf(CON, "What Camden built");
+test("Constryke separates what the site owner built from what the team built", () => {
+  const { text } = sectionOf(CON, "What I built");
   for (const part of [/ABA routing checksum/, /lookalike-domain/, /FBI IC3/, /PDF/, /behavioral-context/, /39 scenario tests/]) {
     assert.match(text, part);
   }

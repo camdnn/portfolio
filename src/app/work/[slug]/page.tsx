@@ -49,7 +49,7 @@ const link = "text-accent hover:underline focus-visible:underline underline-offs
 
 export default async function CaseStudyPage(props: Props) {
   const { title, tech, viewSource, liveUrl, commitsUrl, media, caseStudy } = await flagshipFor(props);
-  const { whatItDoes, whyItMatters, whatCamdenBuilt, excerpt, evidence, limitations } = caseStudy;
+  const { whatItDoes, whyItMatters, whatIBuilt, excerpt, evidence, limitations } = caseStudy;
   // The content rules guarantee this shape: .../blob/<sha>/<file>#L<start>-L<end>.
   const [, file, start, end] = excerpt.sourceUrl.match(/\/blob\/[0-9a-f]{40}\/([^#]+)#L(\d+)-L(\d+)$/)!;
 
@@ -123,9 +123,9 @@ export default async function CaseStudyPage(props: Props) {
           <ContentText value={whyItMatters} />
         </p>
       </Section>
-      <Section id="built" heading="What Camden built">
+      <Section id="built" heading="What I built">
         <p>
-          <ContentText value={whatCamdenBuilt} />
+          <ContentText value={whatIBuilt} />
         </p>
       </Section>
 
