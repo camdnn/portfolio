@@ -1,16 +1,95 @@
 @import "tailwindcss";
 
+/*
+ * Theme: light tokens on :root, dark tokens when the system prefers dark
+ * (unless the visitor chose light) or when the visitor chose dark.
+ * The choice is written to <html data-theme> by the pre-paint script in
+ * src/components/theme.ts. All text tokens meet WCAG AA on bg and surface.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --chip: #f0eee9;
+  --line: #e8e5df;
+  --fg: #1a1917;
+  --muted: #615e58;
+  --accent: #1e3a8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0c0c0b;
+    --surface: #141412;
+    --chip: #1c1b18;
+    --line: #2e2c29;
+    --fg: #f0eee9;
+    --muted: #a19d95;
+    --accent: #93a8f4;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0c0b;
+  --surface: #141412;
+  --chip: #1c1b18;
+  --line: #2e2c29;
+  --fg: #f0eee9;
+  --muted: #a19d95;
+  --accent: #93a8f4;
+}
+
+/* `dark:` utilities follow the same rule as the tokens above. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-html {
-  scroll-behavior: smooth;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-chip: var(--chip);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
 }
 
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* In the base layer so utilities (e.g. focus:outline-none) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

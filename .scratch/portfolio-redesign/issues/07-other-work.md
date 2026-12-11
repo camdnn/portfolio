@@ -1,12 +1,19 @@
 # 07: Other work list
 
-**What to build:** After Selected Work, an "Other work" section lists one line each, in this order: LLEAP (ROS2/Gazebo/MoveIt/rviz simulation, Sep 2025 – present), The Codebase (founding member and project lead, 4 nonprofit websites, Aug 2024 – Sep 2025), Online Ordering Platform (auth, cart, checkout, Express and PostgreSQL REST API, Aug 2024 – present), and Algebra Learning Platform (project lead, Ollama and Wolfram Alpha chatbot, Express and MongoDB Atlas, Aug 2024 – Sep 2025). Wording comes from the resume. There are no source links. The two platforms offer on-demand demo videos.
+**What to build (revised 2026-12-10):** After Selected Work, an "Other work" section lists one first-person line each, in this order: Distributed Kafka Taskflow (team of 2 with Roan Morgan), Security Vulnerability Analyzer (team of 2 with Curren Sebastian; I built the evaluation harness, `eval/matcher.py` and its tests, which matches the AI's findings to known planted bugs, not the scanner skills), NEAT Dino (a fork of Roan Morgan's dinogameevo; private repo), Online Ordering Platform (with its Pretzl demo video and a "[Needs: is this DART Ordering? number of restaurants]" placeholder), and Algebra Learning Platform (The Codebase; led 5 developers; with its MuchoMath demo video). Taskflow and Security Vulnerability Analyzer get a View Source link (repository root; `eval/` at a pinned commit); the others get none. LLEAP, freelance work, MapReduce and the crawler are not listed.
 
 **Blocked by:** 03, 06
 
 **Status:** ready-for-agent
 
-- [ ] Entries come from the content file. No Claims go beyond the resume.
+- [ ] Entries come from the content file. No Claim goes beyond the resume, the verified list in the spec or Camden's answers.
+- [ ] View Source links only on public repositories; the content rules reject a bare profile URL here too.
 - [ ] The two demos use the click-to-play component, and their videos are re-encoded to under 4 MB each.
 - [ ] A nav link reaches the section.
 - [ ] Lint, build and tests pass.
+
+## Comments
+
+**2026-11-01 (from ticket 06):** Reuse `ClickToPlayVideo` for the Online Ordering Platform and Algebra Learning Platform demos: pass `poster`, `video: { src, durationSeconds }`, `title` and `sizes`. `tests/media.test.mjs` already asserts no `<video>` and no `autoplay` on every prerendered route; extend its size/faststart check to the re-encoded videos.
+
+**2026-11-01 (from ticket 09):** Write the Other work lines in the first person and keep each one short. Ticket 09 adds word budgets to the content rules for Selected Work and Case Studies.

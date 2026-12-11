@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Raw demo recording, not used by the site (59 MB)
+/public/videos/Distributed-Kafka-taskflow.mov
