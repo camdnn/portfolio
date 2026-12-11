@@ -13,7 +13,7 @@ The portfolio features this repo. Interviewers will hit these first.
 
 ## Comments
 
-**2026-12-10:** The test fix, binary removal and `.gitignore` landed in camdnn/distributed-kafka-taskflow PR #8 (33bf2e1). The rest is on branch `chore/readme-and-offset-commit` (2c5e3ee), which isn't pushed yet:
+**2026-12-10:** The test fix, binary removal and `.gitignore` landed in camdnn/distributed-kafka-taskflow PR #8 (33bf2e1). The rest merged in PR #9 (1457819):
 - README rewritten: what it does, an accurate tree, run steps, delivery guarantees, known limitations and credits for Roan Morgan (producer, dashboard, sample data).
 - Optional item done for the worker: it commits offsets only after every publish succeeds and retries the message in place otherwise, with tests in `internal/worker/worker_test.go`. The in-memory idempotency limitation is documented.
 - Not fixed, only documented: the retry handler can still drop a task whose republish fails.
