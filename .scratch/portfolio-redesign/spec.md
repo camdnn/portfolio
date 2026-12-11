@@ -6,14 +6,14 @@ Vocabulary follows `GLOSSARY.md` (Selected Work, Flagship Project, Case Study, V
 
 ## Problem Statement
 
-Camden is applying for SWE and backend roles for summer 2028. A hiring manager gives the current portfolio 15–30 seconds, and in that window it shows decoration (grain overlay, drifting orbs, outlined name, scroll fade-ups) and a generic self-description rather than evidence. A technical interviewer who digs deeper hits dead ends:
+Camden is applying for SWE and backend internships for Summer 2027. A hiring manager gives the current portfolio 15–30 seconds, and in that window it shows decoration (grain overlay, drifting orbs, outlined name, scroll fade-ups) and a generic self-description rather than evidence. A technical interviewer who digs deeper hits dead ends:
 
 - View Source links that go to `#`, `null`, or private repositories.
 - A skills grid with no context.
 - Claims the repositories don't support ("consistent high scores", unqualified usage claims).
 - No way to see what Camden personally built on team projects.
 
-Camden's strongest backend work, Factory Edge Gateway and Distributed Kafka Taskflow, isn't on the site at all.
+Camden's strongest backend work, Factory Edge Gateway, isn't on the site at all.
 
 The site also has engineering problems:
 
@@ -30,7 +30,7 @@ A calm, minimal, server-rendered site built for two depths of review:
 1. **The 15–30 second scan.** A landing section shows Camden's name and approved factual positioning, with immediate links to Resume, GitHub, LinkedIn and Email. Directly below it, Selected Work shows 3–5 projects. Each card states the problem, Camden's role, the tech in context, an honest result or lesson, and a prominent View Source link.
 2. **The several-minute review.** Each Flagship Project gets a short Case Study page. It answers what the project does, why it matters, what Camden personally built and how to inspect it quickly. It includes one real code excerpt with a plain-language explanation and a list of Evidence (README, tests, ADRs, CI, deployment).
 
-Everything else (LLEAP, The Codebase, the Online Ordering Platform, the Algebra Learning Platform) goes in a one-line-each Other work list, followed by a concise Contact section.
+Everything else (Distributed Kafka Taskflow, Security Vulnerability Analyzer, NEAT Dino, the Online Ordering Platform, the Algebra Learning Platform) goes in a one-line-each Other work list, followed by a concise Contact section.
 
 Visual direction:
 
@@ -58,10 +58,10 @@ Visual direction:
 16. As a technical interviewer, I want a short, real code excerpt on each Case Study with a plain-language explanation of the decision it shows, so that I can assess engineering judgment quickly.
 17. As a technical interviewer, I want every excerpt to link to its exact file and line range in the repository, so that I can verify it's real and see its context.
 18. As a technical interviewer, I want an Evidence list on each Case Study (README, tests, ADRs, CI, deployment config, commit history), so that I know where to look.
-19. As a technical interviewer, I want honest limitations stated (for example, hardware deployment still in progress, or generation capped at 100 combinations), so that the Claims hold up under questioning.
+19. As a technical interviewer, I want honest limitations stated (for example, the schedule generator ranks only the first 100 schedules it finds), so that the Claims hold up under questioning.
 20. As a technical interviewer reviewing a team project, I want the Case Study to separate what Camden built from what teammates built, and to name the co-developers, so that credit is clear.
 21. As a technical interviewer reviewing Constryke, I want View Source to point to Camden's branch, because their work isn't attributed on `main`, so that I see their actual commits.
-22. As a technical interviewer for a backend role, I want the distributed-systems projects (Factory Edge Gateway, Distributed Kafka Taskflow) shown prominently, so that I see backend depth first.
+22. As a technical interviewer for a backend role, I want Factory Edge Gateway shown first, so that I see backend depth first.
 23. As a visitor, I want Other work listed as one line per entry, so that I see Camden's breadth without clutter.
 24. As a visitor, I want demo videos to load only when I choose to play them, so that the page loads quickly on mobile data.
 25. As a visitor, I want demo videos to have a poster image and visible controls and never autoplay, so that I stay in control.
@@ -98,6 +98,7 @@ Visual direction:
   - optional co-developers
   - optional media (poster image plus an optional video)
   - an optional Case Study
+- An Other work entry has a title, one line, an optional View Source URL (public repositories only) and optional media.
 - A Case Study has:
   - what-it-does, why-it-matters and what-Camden-built sections
   - one excerpt: the code, language, source URL with line anchors and an explanation
@@ -115,32 +116,44 @@ Visual direction:
 
 **Landing copy** (approved)
 - Name.
-- "Computer Science, Cal Poly San Luis Obispo · Graduating June 2028".
-- "Seeking SWE and backend internships for summer 2028".
+- "Computer Science, Cal Poly San Luis Obispo · Graduating June 2027".
+- "Seeking SWE and backend internships for Summer 2027".
 - No bio paragraph.
 
-**Selected Work** (approved order)
-1. **Factory Edge Gateway**: Flagship. Solo.
-   - Excerpt: commit-after-transaction with `INSERT OR IGNORE`, plus the replay test.
-   - Pi deployment described as "designed and containerized for a Raspberry Pi 4; hardware deployment in progress" until Camden confirms otherwise.
+**Selected Work** (approved order, revised 2026-12-10): exactly the three Flagship Projects. Every Claim below is from the verified list in Further Notes; keep the wording close to it.
+1. **Factory Edge Gateway**: Flagship. Solo. Go, Apache Kafka, SQLite, Docker.
+   - Streams live MTConnect data from the MTConnect Institute's public Okuma lathe and Mazak mill demo feed through Kafka to a status board (each machine's state, part count, alarms). Always say it's the public demo feed, not machines Camden operates.
+   - No data loss on outages: the edge saves its read position only after Kafka confirms each write (`cmd/edge/main.go`, `ProduceSync` then `saveCursor`); the consumer stores each record once with `INSERT OR IGNORE` on a primary key of `(instance_id, epoch, sequence)` (`store.go`) and commits Kafka offsets only after the database write (`consume.go`).
+   - Detects when the agent's buffer moved past unread data, reports a Gap and resumes from a snapshot; recovers its position from Kafka if the cursor file is lost (`cmd/edge/recover.go`).
+   - Cycle-time monitoring: the baseline is the median of a program's first 10 uninterrupted cycles; programs running long are flagged "drifting" (`cmd/consumer/cycles.go`).
+   - 2,852 lines of Go tests across 13 files, run in GitHub Actions via `scripts/check.sh`. Six ADRs in `docs/adr`.
+   - Runs on a Raspberry Pi 4 over Tailscale (README roadmap, checked in `dab396f`). All links pin `628192d`.
+   - Excerpt: `cmd/edge/main.go` L97–L114 at `628192d` (`ProduceSync` → `saveCursor`, including the topic-recreated reconnect). The explanation says why the cursor is saved only after Kafka acknowledges the write.
    - No mention of AI-assisted commits (Q27).
-2. **CalPoly Scheduler**: Flagship. Solo. Named "CalPoly Scheduler" to match the live domain.
-   - Excerpt: the backtracking conflict-free generator.
-   - Metric: "15,000+ users with saved schedules" (source: production database).
-3. **Distributed Kafka Taskflow**: card only, no Case Study yet.
-   - Co-developed with Roan Morgan. Camden's part is the queue, worker, retry and dead-letter core.
-4. **Constryke**: Flagship.
-   - Team credit stated; "AI-driven" approved.
-   - View Source points to Camden's `pdf-text-parsing` branch, plus a My commits link.
-   - Excerpt: the ABA checksum and lookalike-domain checks.
-5. **NEAT Dino**: card only.
-   - Labeled as a fork; Camden wrote the NEAT loop, game and sprites.
-   - View Source renders as "Private repo" with no link while the repository is private (Q24).
-   - The result is a lesson unless Camden supplies a real number (Q21).
+2. **CalPolyScheduler**: Flagship. Solo. Node.js/Express, PostgreSQL, Python/Scrapy, React. Live site and repo.
+   - Built in response to student complaints about Cal Poly's official schedule builder. [Needs: the specific complaint.]
+   - Metric: "2,500+ users and 15,000+ visits in its first month (source: my site analytics)". It replaces the old "15,000+ users with saved schedules" everywhere.
+   - Excerpt: the backtracking generator in `backend/routes/schedule.js`: one section per lecture or lab, a partial schedule dropped as soon as two sections overlap, the first 100 valid schedules kept, the 15 with the best average professor rating returned.
+   - Limitation: it ranks the first 100 found, which aren't necessarily the best 100.
+   - Scrapy spiders collect every section across all 6 colleges; ratings come from the PolyRatings API; data is upserted into PostgreSQL.
+3. **Constryke**: Flagship. IrvineHacks 2026, team of 3 with Sawyer Valin and Seth. Python, Gemini, Next.js.
+   - Camden built the fraud-detection and scoring engine: `risk_scoring.py` (including the ABA checksum helper), `wire_pdf_parser.py`, `domain_verification.py` and `extraction/`.
+   - Gemini pulls bank details, senders and domains from messy text into a set JSON format. Limitation: the format is enforced by the prompt only, not a response schema.
+   - A weighted score combines routing-number, domain-age and look-alike-domain checks; the weights were set by hand from FBI IC3 business email compromise reports.
+   - 39 tests, including synthetic documents ranging from clean to fraudulent.
+   - Credit: Seth wrote the FastAPI server; Sawyer Valin and Seth built most of the frontend and the Chrome extension.
+   - View Source points to Camden's `pdf-text-parsing` branch (main doesn't credit Camden), plus a My commits link. "AI-driven" approved.
+   - Excerpt: the ABA checksum and look-alike-domain checks (`risk_scoring.py` L76–L93 at `2dca4f0`).
 
-**Other work**
-- In this order: LLEAP, The Codebase, Online Ordering Platform (with its demo video), Algebra Learning Platform (with its demo video; Ollama + Wolfram Alpha).
-- Wording comes from the resume. One line each, no source links.
+**Other work** (revised 2026-12-10)
+- In this order, one line each, first person:
+  1. Distributed Kafka Taskflow: team of 2 with Roan Morgan. View Source: the repository.
+  2. Security Vulnerability Analyzer: team of 2 with Curren Sebastian. Camden built the evaluation harness (`eval/matcher.py` and its tests), which matches the AI's findings to known planted bugs; not the scanner skills. View Source: `github.com/camdnn/security-skills/tree/<sha>/eval`.
+  3. NEAT Dino: a fork of Roan Morgan's dinogameevo; Camden wrote the NEAT loop, game and sprites. Private repo, no link.
+  4. Online Ordering Platform, with the Pretzl demo video. [Needs: is this DART Ordering? number of restaurants.]
+  5. Algebra Learning Platform (The Codebase; led 5 developers), with the MuchoMath demo video.
+- Only public repositories Camden co-authored get a View Source link. Wording comes from the resume or Camden's answers.
+- Not listed: LLEAP, freelance work, the MapReduce assignment and the crawler (coursework; the crawler repository is private). If they're ever listed, they're labeled as coursework and never as a "distributed search engine".
 
 **Removed**
 - The skills grid and the Skills nav item.
@@ -165,8 +178,9 @@ Visual direction:
 - Oversized PNGs are re-exported.
 
 **Resume**
-- Served at `/camden-mann-resume.pdf`.
-- The current file is kept until Camden supplies a corrected PDF (ticket 04).
+- Served at `/resume.pdf` from `public/resume.pdf`, a copy of Camden's FDE resume (`Resume - Camden Mann FDE.pdf`). Every resume link points there.
+- `/camden-mann-resume.pdf` and `/images/Resume - Camden Mann.pdf` redirect to `/resume.pdf`. The stray copies in `public/` and `public/videos/` are deleted.
+- The PDF shows Camden's phone number; that is Camden's choice. The site's pages still never show it.
 
 **Metadata**
 - Title, description, Open Graph and Twitter card, canonical URL [Needs: production domain], and a favicon.
@@ -195,25 +209,39 @@ Visual direction:
 
 ## Out of Scope
 
-- Changes to other repositories. These are tracked as tickets in `.scratch/external-repo-fixes/`: CalPolySchedule README, scrape cron, Constryke attribution, and the resume domain fix. Also tickets 05 (Taskflow cleanup), 06 (Factory Edge polish) and 07 (resume graduation date).
+- Changes to other repositories. These are tracked as tickets in `.scratch/external-repo-fixes/`: CalPolySchedule README, scrape cron, Constryke attribution, and tickets 05 (Taskflow cleanup) and 06 (Factory Edge polish). The resume domain fix (04) and graduation date (07) are resolved by the FDE resume.
 - Editing the resume PDF.
 - A blog, CMS, analytics, contact form, testimonials or an about page.
-- Case Studies for Distributed Kafka Taskflow and NEAT Dino. Revisit once their repositories are fixed or public.
+- Case Studies for anything in Other work.
 - Any new headline, slogan, bio or metric not approved by Camden.
 
 ## Further Notes
 
 **Resolved decisions (Camden accepted all recommendations, 2026-11-01).**
-- Q17: Graduating June 2028; seeking SWE and backend internships for summer 2028. The resume's "June 2027" is wrong (ticket 07).
-- Q18: "15,000+ users with saved schedules", counted from the CalPoly Scheduler production database. Named "CalPoly Scheduler".
+- Q17: (superseded 2026-12-10) Graduating June 2028; summer 2028.
+- Q18: (superseded 2026-12-10) "15,000+ users with saved schedules"; named "CalPoly Scheduler".
 - Q19: Accent `#1E3A8A` light / `#93A8F4` dark.
 - Q20: Constryke View Source points to Camden's branch, plus a My commits link.
 - Q21: The NEAT Dino result is a lesson-based draft. Camden must approve it before strict mode passes.
 - Q22: Other work list as specified.
-- Q23: Selected Work order as specified.
+- Q23: Selected Work order as specified (superseded 2026-12-10).
 - Q24: NEAT Dino shows "Private repo" with no link until the repository is public.
-- Q25 and Q26: tickets 05 and 06 filed. Pi wording stays "hardware deployment in progress".
+- Q25 and Q26: tickets 05 and 06 filed. (Pi wording superseded 2026-12-10: it runs on a Pi 4.)
 - Q27: AI-assisted commits are not mentioned on the site.
+
+**Revision (Camden, 2026-12-10).**
+- Flagship Projects, in order: Factory Edge Gateway, CalPolyScheduler, Constryke. Selected Work holds only these three.
+- Distributed Kafka Taskflow moves to Other work because it overlaps with the Gateway (both use Kafka). Its test-file bug was fixed in `33bf2e1`; don't mention it.
+- Graduating June 2027; seeking SWE and backend internships for Summer 2027.
+- CalPolyScheduler (one word) is the display name; the slug stays `calpoly-scheduler`. No project dates are shown.
+- The Pi now runs the stack (README, `dab396f`), so the "hardware deployment in progress" wording and limitation are removed.
+- The ABA checksum helper is Camden's (`git blame`: camdnn, `35b3b8e`); main's copy under Seth's name is the copy-not-merge problem already stated.
+
+**Banned Claims** (unsupported; the build's content test rejects them): "sub-millisecond", "78 sections per group", "consistent high scores", "MIT 6.824", "distributed search engine", "containerized worker cluster", "replicates output files", "6 seed URLs", and for the Gateway "hardware abstraction layer", "goroutine per machine" and "race detector".
+
+**Open facts** (rendered as "[Needs: …]"; `STRICT_CONTENT` blocks deploy until filled):
+- The specific complaint students had about Cal Poly's official schedule builder.
+- Online Ordering Platform: is this DART Ordering, and for how many restaurants?
 
 **Content rules.** All Claims must trace to a repository, Camden's resume or Camden's direct answer. These words are banned unless Camden approves them: passionate, innovative, cutting-edge, world-class, "crafting digital experiences", and generic "I build…" statements.
 

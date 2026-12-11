@@ -32,3 +32,5 @@
 - Workflow: first draft all the shortened copy as a before/after table per project for my approval, then add the field rename, the word-limit rules and the tests. Nothing is committed until I've reviewed it.
 
 **2026-11-01 (implementation):** The approved Constryke card role ("IrvineHacks 2026 team. I built the fraud checks and IC3-weighted risk scoring; Sawyer Valin and Seth built most of the frontend and the Chrome extension.") couldn't fit "32 hours" or "39 scenario tests" in 25 words, so I dropped both from the card. "39 scenario tests" stays in What I built. Code comments and test titles say "the site owner"; only visible copy is in the first person.
+
+**2026-12-10 (superseded wording):** Two approved strings above no longer apply. The CalPolyScheduler metric is now "2,500+ users and 15,000+ visits in its first month (source: my site analytics)", and the Pi sentence is gone because the stack now runs on a Pi 4. Tickets 03–05 update the exact-wording tests. The word budgets still apply.

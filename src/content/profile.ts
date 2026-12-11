@@ -11,13 +11,13 @@ export type Profile = {
   resume: string;
 };
 
-// Approved wording (spec, Q17). Never add a phone number here.
+// Approved wording (spec, Revision 2026-12-10). Never add a phone number here.
 export const PROFILE: Profile = {
   name: "Camden Mann",
-  education: "Computer Science, Cal Poly San Luis Obispo · Graduating June 2028",
-  seeking: "Seeking SWE and backend internships for summer 2028",
+  education: "Computer Science, Cal Poly San Luis Obispo · Graduating June 2027",
+  seeking: "Seeking SWE and backend internships for Summer 2027",
   email: "camden.mann0105@gmail.com",
   github: "https://github.com/camdnn",
   linkedin: "https://www.linkedin.com/in/camden-mann-461249328/",
-  resume: "/camden-mann-resume.pdf",
+  resume: "/resume.pdf",
 };

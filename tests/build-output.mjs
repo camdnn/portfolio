@@ -4,7 +4,8 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const APP_DIR = join(import.meta.dirname, "..", ".next", "server", "app");
+const NEXT_DIR = join(import.meta.dirname, "..", ".next");
+const APP_DIR = join(NEXT_DIR, "server", "app");
 
 /** Every prerendered Case Study route, `/work/<slug>`. */
 export const CASE_STUDY_ROUTES = existsSync(join(APP_DIR, "work"))
@@ -56,4 +57,9 @@ export function anchors(html) {
     href: attrs.match(/href="([^"]*)"/)?.[1],
     text: attrs.match(/aria-label="([^"]*)"/)?.[1] ?? textOf(inner),
   }));
+}
+
+/** The redirects `next build` compiled from next.config, as { source, destination, statusCode }. */
+export function redirects() {
+  return JSON.parse(readFileSync(join(NEXT_DIR, "routes-manifest.json"), "utf8")).redirects;
 }

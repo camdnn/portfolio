@@ -63,30 +63,62 @@ for (const route of CASE_STUDY_ROUTES) {
 
 const FEG = "/work/factory-edge-gateway";
 
-test("Factory Edge Gateway's excerpt is the commit-after-write consumer loop", () => {
+const FEG_COMMIT = "628192d87634e05e086885f635da6fff21951cbc";
+const FEG_REPO = "https://github.com/camdnn/factory-edge-gateway";
+
+test("Factory Edge Gateway's excerpt saves the edge cursor only after Kafka acknowledges the write", () => {
   const excerpt = sectionOf(FEG, "Code excerpt");
   const [source] = anchors(excerpt.html).filter((a) => LINE_ANCHORED.test(a.href));
-  assert.equal(
-    source.href,
-    "https://github.com/camdnn/factory-edge-gateway/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/cmd/consumer/main.go#L151-L164",
-  );
-  const write = excerpt.text.indexOf("store.Insert(obs)");
-  const commit = excerpt.text.indexOf("kc.CommitRecords(ctx, records...)");
-  assert.ok(write >= 0 && commit > write, "the SQLite write comes before the offset commit");
-  assert.match(excerpt.text, /INSERT OR IGNORE/);
+  assert.equal(source.href, `${FEG_REPO}/blob/${FEG_COMMIT}/cmd/edge/main.go#L97-L114`);
+  const produce = excerpt.text.indexOf("kc.ProduceSync(ctx, records...)");
+  const save = excerpt.text.indexOf("saveCursor(*statePath, cur)");
+  assert.ok(produce >= 0 && save > produce, "the Kafka write comes before the cursor save");
+  // The explanation, not the code's own comments, says why and covers the reconnect.
+  const explanation = textOf(excerpt.html.replace(/<pre[\s>][\s\S]*?<\/pre>/, ""));
+  assert.match(explanation, /acknowledge/i);
+  assert.match(explanation, /recreated/i);
 });
 
-test("Factory Edge Gateway's Evidence covers the README, ADR, tests, deployment and history", () => {
-  const labels = anchors(sectionOf(FEG, "Evidence").html).map((a) => a.text);
-  for (const expected of [/README/, /ADR 0001/, /replay test/i, /client edge-case test/i, /Pi deployment/i, /commit history/i]) {
-    assert.ok(labels.some((l) => expected.test(l)), `missing ${expected} in ${labels.join(" | ")}`);
+test("Factory Edge Gateway's Evidence covers the README, ADRs, recovery, cycles, CI, deployment and history", () => {
+  const evidence = sectionOf(FEG, "Evidence");
+  const links = anchors(evidence.html);
+  for (const href of [
+    `${FEG_REPO}/blob/${FEG_COMMIT}/README.md`,
+    `${FEG_REPO}/tree/${FEG_COMMIT}/docs/adr`,
+    `${FEG_REPO}/blob/${FEG_COMMIT}/cmd/edge/recover.go`,
+    `${FEG_REPO}/blob/${FEG_COMMIT}/cmd/consumer/cycles.go`,
+    `${FEG_REPO}/blob/${FEG_COMMIT}/.github/workflows/check.yml`,
+    `${FEG_REPO}/tree/${FEG_COMMIT}/deploy/pi`,
+    `${FEG_REPO}/commits/main`,
+  ]) {
+    assert.ok(links.some((a) => a.href === href), `missing ${href}`);
   }
+  assert.match(links.find((a) => a.href.endsWith("/docs/adr")).text, /six ADRs/i);
+  assert.match(links.find((a) => a.href.endsWith("check.yml")).text, /scripts\/check\.sh/);
+  assert.match(evidence.text, /2,852 lines of Go tests across 13 files/);
+  // Every link but commit history is pinned to the same commit.
+  for (const a of links.filter((a) => !a.href.endsWith("/commits/main"))) assert.ok(a.href.includes(FEG_COMMIT), a.href);
+});
+
+test("Factory Edge Gateway's prose makes the verified Claims", () => {
+  const prose = ["What it does", "Why it matters", "What I built"].map((h) => sectionOf(FEG, h).text).join(" ");
+  assert.match(prose, /MTConnect Institute's public demo feed/);
+  assert.match(prose, /INSERT OR IGNORE/);
+  assert.match(prose, /\(instance_id, epoch, sequence\)/);
+  assert.match(prose, /offsets only after the database write/);
+  assert.match(prose, /Gap/);
+  assert.match(prose, /snapshot/);
+  assert.match(prose, /recovers its position from Kafka/);
+  assert.match(prose, /median of (its|a program's) first 10 uninterrupted cycles/);
+  assert.match(prose, /"drifting"/);
+  assert.match(prose, /Raspberry Pi 4/);
 });
 
 test("Factory Edge Gateway states its known limitations plainly", () => {
   const { text } = sectionOf(FEG, "Known limitations");
-  assert.match(text, /designed and containerized for a Raspberry Pi 4; hardware deployment in progress/);
-  assert.match(text, /No CI/);
+  // Both became false at 628192d: the stack runs on a Pi 4, and CI runs scripts/check.sh.
+  assert.doesNotMatch(text, /hardware deployment in progress|real hardware/i);
+  assert.doesNotMatch(text, /No CI/);
   assert.match(text, /single Kafka broker/i);
   assert.match(text, /No Kafka integration test/);
 });
@@ -97,7 +129,7 @@ test("Factory Edge Gateway doesn't mention AI-assisted commits", () => {
 
 const CPS = "/work/calpoly-scheduler";
 
-test("CalPoly Scheduler's excerpt is the backtracking schedule generator", () => {
+test("CalPolyScheduler's excerpt is the backtracking schedule generator", () => {
   const excerpt = sectionOf(CPS, "Code excerpt");
   const [source] = anchors(excerpt.html).filter((a) => LINE_ANCHORED.test(a.href));
   assert.equal(
@@ -111,29 +143,31 @@ test("CalPoly Scheduler's excerpt is the backtracking schedule generator", () =>
   }
 });
 
-test("CalPoly Scheduler states its metric exactly, with its source", () => {
-  assert.match(textOf(readPage(CPS)), /15,000\+ users with saved schedules \(source: production database\)/);
+test("CalPolyScheduler states its metric exactly, with its source", () => {
+  const text = textOf(readPage(CPS));
+  assert.match(text, /2,500\+ users and 15,000\+ visits in its first month \(source: my site analytics\)/);
+  assert.doesNotMatch(text, /users with saved schedules/);
 });
 
-test("CalPoly Scheduler links to its live site", () => {
+test("CalPolyScheduler links to its live site", () => {
   assert.ok(anchors(readPage(CPS)).some((a) => a.href === "https://www.calpolyscheduler.com/"));
 });
 
-test("CalPoly Scheduler's Evidence covers the live site, CI, schema, scrapers and history", () => {
+test("CalPolyScheduler's Evidence covers the live site, CI, schema, scrapers and history", () => {
   const labels = anchors(sectionOf(CPS, "Evidence").html).map((a) => a.text);
   for (const expected of [/live site/i, /CI workflow/, /database schema/i, /scrapers/i, /commit history/i]) {
     assert.ok(labels.some((l) => expected.test(l)), `missing ${expected} in ${labels.join(" | ")}`);
   }
 });
 
-test("CalPoly Scheduler states its known limitations plainly", () => {
+test("CalPolyScheduler states its known limitations plainly", () => {
   const { text } = sectionOf(CPS, "Known limitations");
   assert.match(text, /No automated tests/);
   assert.match(text, /substring match on last name/);
   assert.match(text, /daily scrape is not currently scheduled/);
 });
 
-test("CalPoly Scheduler shows an optimized screenshot with dimensions and alt text", () => {
+test("CalPolyScheduler shows an optimized screenshot with dimensions and alt text", () => {
   const img = readPage(CPS).match(/<img\s[^>]*>/)?.[0];
   assert.ok(img, "no <img>");
   assert.match(img, /alt="[^"]{20,}"/);

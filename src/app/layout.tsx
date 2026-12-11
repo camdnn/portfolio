@@ -24,7 +24,13 @@ const description = `${PROFILE.education}. ${PROFILE.seeking}.`;
 export const metadata: Metadata = {
   title: { default: title, template: `%s · ${PROFILE.name}` },
   description,
-  openGraph: { title, description, type: "website", siteName: PROFILE.name, locale: "en_US" },
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    siteName: PROFILE.name,
+    locale: "en_US",
+  },
   twitter: { card: "summary", title, description },
 };
 

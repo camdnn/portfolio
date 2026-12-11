@@ -51,58 +51,62 @@ export type CaseStudy = {
 };
 
 // Every Claim traces to the repository, the site owner's resume or their answers
-// (spec, Selected Work and Q17–Q27). Approved order (Q23).
+// (spec, Selected Work, Q17–Q27 and the 2026-12-10 Revision). Exactly the three
+// Flagship Projects, in the revised order.
 export const SELECTED_WORK: Project[] = [
   {
     slug: "factory-edge-gateway",
     title: "Factory Edge Gateway",
     problem:
-      "Machines from different vendors speak different protocols over flaky networks; knowing which are running means reading all without losing data.",
-    role: "Solo project. I built the Go edge agent reading real machines over MTConnect, Kafka pipeline, SQLite consumer and status board, and a CNC simulator.",
+      "Knowing which factory machines are running means streaming every observation from the edge without losing any during outages.",
+    role: "Solo project. I built the Go edge agent, Kafka pipeline, SQLite consumer and status board, streaming the MTConnect Institute's public Okuma and Mazak demo feed.",
     tech: ["Go", "Apache Kafka", "SQLite", "MTConnect", "Docker", "Tailscale"],
     result:
-      "A crash replays records that are then ignored; a replay test proves it. Designed and containerized for a Raspberry Pi 4; hardware deployment in progress.",
+      "No data loss on outages: the edge saves its position only after Kafka confirms each write, and the consumer stores each record once.",
     viewSource: "https://github.com/camdnn/factory-edge-gateway",
     flagship: true,
     caseStudy: {
       whatItDoes:
-        "A Go edge agent polls an MTConnect agent for every machine observation and writes each to Kafka, keyed by machine so each machine's events stay in order. A laptop consumer reads them over Tailscale, stores them in SQLite and serves a live status board: execution state, spindle speed, part count and alarms.",
+        "A Go edge agent on a Raspberry Pi 4 streams the MTConnect Institute's public demo feed (a real Okuma lathe and Mazak mill) into Kafka, keyed by machine. A consumer on my laptop reads it over Tailscale, stores it in SQLite and serves a status board: each machine's state, part count and alarms, with programs running long flagged \"drifting\".",
       whyItMatters:
-        "Factory machines from different vendors each speak their own protocol, often over networks that drop. Answering \"is this machine running?\" means handling all of them without losing or double-counting observations, and showing when some were lost for good, which only the edge can see.",
+        "Factory networks drop, and a status board is only trustworthy if no observation is lost or counted twice. The consumer stores each record once with INSERT OR IGNORE on (instance_id, epoch, sequence) and commits Kafka offsets only after the database write. When the agent's buffer has moved past unread data, the edge reports a Gap instead of skipping it silently.",
       whatIBuilt:
-        "I built all of it, solo: the MTConnect client that resumes by sequence number and reports gaps, the edge agent and its Kafka producer, the SQLite consumer and status board, a CNC simulator for offline development, and the Pi's Docker Compose deployment.",
+        "I built all of it, solo: the MTConnect client, which reports a Gap and resumes from a snapshot; the edge agent, which recovers its position from Kafka if its cursor file is lost; the SQLite consumer and status board; cycle-time monitoring, whose baseline is the median of a program's first 10 uninterrupted cycles; a CNC simulator; and the Pi deployment.",
       excerpt: {
         // Verbatim from the pinned commit; the content rules check the line count matches the anchor.
-        code: `		inserted, err := store.Insert(obs)
-		for _, g := range gaps {
-			if err == nil {
-				err = store.InsertGap(g)
+        code: `		// blocks while Kafka is down; the cursor stays put, so nothing is skipped
+		if err := kc.ProduceSync(ctx, records...).FirstErr(); err != nil {
+			log.Printf("produce: %v", err)
+			// the topic was deleted and recreated (e.g. Kafka's data was wiped): this client
+			// keeps sending to the old topic ID forever, so start over with a fresh one
+			if errors.Is(err, kerr.UnknownTopicID) {
+				log.Printf("topic %s was recreated in Kafka; reconnecting", *topic)
+				kc.Close()
+				kc = newClient()
 			}
+			sleep(ctx, *interval)
+			continue
 		}
-		if err != nil {
-			// exit without committing: on restart Kafka redelivers from the last committed offset
-			log.Fatalf("store: %v", err)
-		}
-		records := fetches.Records()
-		if err := kc.CommitRecords(ctx, records...); err != nil {
-			log.Printf("commit: %v (records will be redelivered and ignored as duplicates)", err)
+
+		cur = next
+		if err := saveCursor(*statePath, cur); err != nil {
+			log.Printf("save cursor: %v", err)
 		}`,
         language: "go",
-        sourceUrl: "https://github.com/camdnn/factory-edge-gateway/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/cmd/consumer/main.go#L151-L164",
+        sourceUrl: "https://github.com/camdnn/factory-edge-gateway/blob/628192d87634e05e086885f635da6fff21951cbc/cmd/edge/main.go#L97-L114",
         explanation:
-          "Each Kafka batch is written to SQLite first (observations in one transaction, then gap events), and only then are offsets committed. If the write fails, the consumer exits without committing, so Kafka redelivers the batch. A crash between write and commit replays the same records, and INSERT OR IGNORE drops them: observations are keyed by (instance_id, sequence), gaps by (instance_id, from_sequence). A replay is harmless, so a failed commit is only logged. The replay test checks this effectively-once delivery.",
+          "The edge sends each batch to Kafka and waits for it to acknowledge the write. Only then does it save its cursor, the next sequence number to read. If Kafka is down, the send fails, the cursor stays put and the edge retries from the same position, so nothing is skipped. If Kafka's topic was deleted and recreated, the edge reconnects with a fresh client instead of sending to the old topic forever.",
       },
       evidence: [
-        { label: "README: architecture and how data isn't lost", href: "https://github.com/camdnn/factory-edge-gateway/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/README.md" },
-        { label: "ADR 0001: the edge reports gaps on their own topic", href: "https://github.com/camdnn/factory-edge-gateway/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/docs/adr/0001-edge-reports-gaps.md" },
-        { label: "Replay test: a redelivered batch adds no rows", href: "https://github.com/camdnn/factory-edge-gateway/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/cmd/consumer/store_test.go#L115-L148" },
-        { label: "Client edge-case test: agent restarts, ring-buffer overruns, sequences going backwards", href: "https://github.com/camdnn/factory-edge-gateway/blob/5799909aa78c28cbb9379dc49b9e0f166611d1d0/internal/mtconnect/client_test.go#L37-L84" },
-        { label: "Pi deployment config: Dockerfile and Docker Compose", href: "https://github.com/camdnn/factory-edge-gateway/tree/5799909aa78c28cbb9379dc49b9e0f166611d1d0/deploy/pi" },
+        { label: "README: architecture and how data isn't lost", href: "https://github.com/camdnn/factory-edge-gateway/blob/628192d87634e05e086885f635da6fff21951cbc/README.md" },
+        { label: "The six ADRs: gaps, cycle timing, the simulator, batches, epochs, late gaps", href: "https://github.com/camdnn/factory-edge-gateway/tree/628192d87634e05e086885f635da6fff21951cbc/docs/adr" },
+        { label: "Cursor recovery from Kafka when the cursor file is lost: cmd/edge/recover.go", href: "https://github.com/camdnn/factory-edge-gateway/blob/628192d87634e05e086885f635da6fff21951cbc/cmd/edge/recover.go" },
+        { label: "Cycle-time baselines and drift: cmd/consumer/cycles.go", href: "https://github.com/camdnn/factory-edge-gateway/blob/628192d87634e05e086885f635da6fff21951cbc/cmd/consumer/cycles.go" },
+        { label: "CI workflow: GitHub Actions runs scripts/check.sh (gofmt, go vet and 2,852 lines of Go tests across 13 files)", href: "https://github.com/camdnn/factory-edge-gateway/blob/628192d87634e05e086885f635da6fff21951cbc/.github/workflows/check.yml" },
+        { label: "Pi deployment config: Dockerfile and Docker Compose", href: "https://github.com/camdnn/factory-edge-gateway/tree/628192d87634e05e086885f635da6fff21951cbc/deploy/pi" },
         { label: "Commit history", href: "https://github.com/camdnn/factory-edge-gateway/commits/main" },
       ],
       limitations: [
-        "Not yet running on real hardware: designed and containerized for a Raspberry Pi 4; hardware deployment in progress.",
-        "No CI: the tests run locally with go test.",
         "A single Kafka broker (single-node KRaft), so Kafka on the Pi has no replication.",
         "No Kafka integration test: the replay test exercises the SQLite store, not a real broker.",
       ],
@@ -110,13 +114,13 @@ export const SELECTED_WORK: Project[] = [
   },
   {
     slug: "calpoly-scheduler",
-    title: "CalPoly Scheduler",
+    title: "CalPolyScheduler",
     problem:
       "Cal Poly students piece together a schedule by checking course sections, time conflicts and professor ratings on separate sites.",
     role: "Solo project. I built the Scrapy scrapers for courses and professor ratings, PostgreSQL schema, Express API with a backtracking conflict-free schedule generator, and React frontend.",
-    tech: ["Python", "Scrapy", "PostgreSQL", "Express", "React", "TypeScript", "Cloudflare"],
+    tech: ["Python", "Scrapy", "PostgreSQL", "Node.js", "Express", "React", "TypeScript", "Cloudflare"],
     result:
-      "15,000+ users with saved schedules (source: production database). Tradeoff: the generator stops at 100 schedules to stay fast, so it can miss the best-rated one.",
+      "2,500+ users and 15,000+ visits in its first month (source: my site analytics). Tradeoff: it ranks the first 100 schedules found, not the best 100.",
     viewSource: "https://github.com/camdnn/CalPolySchedule",
     liveUrl: "https://www.calpolyscheduler.com/",
     flagship: true,
@@ -132,7 +136,7 @@ export const SELECTED_WORK: Project[] = [
       whatItDoes:
         "Students pick a term and courses, set filters (minimum professor rating, open seats, days, blocked times) and lock sections. The site generates conflict-free schedules ranked by professor rating, on a weekly calendar. Scrapy spiders load course offerings and Polyratings ratings into PostgreSQL; an Express API joins them and generates schedules; a React frontend on Cloudflare Pages calls it.",
       whyItMatters:
-        "Cal Poly students check course sections, time conflicts and professor ratings on separate sites. CalPoly Scheduler puts them in one place and checks conflicts for them. It has 15,000+ users with saved schedules (source: production database).",
+        "Cal Poly students check course sections, time conflicts and professor ratings on separate sites. CalPolyScheduler puts them in one place and checks conflicts for them. It had 2,500+ users and 15,000+ visits in its first month (source: my site analytics).",
       whatIBuilt:
         "I built all of it, solo: the Scrapy spiders for course offerings and professor ratings, the PostgreSQL schema, the Express API and its backtracking schedule generator, and the React frontend.",
       excerpt: {
@@ -181,25 +185,14 @@ function buildSchedules(groups, idx, current, results, limit) {
     },
   },
   {
-    slug: "distributed-kafka-taskflow",
-    title: "Distributed Kafka Taskflow",
-    problem:
-      "Air-traffic alerts from ADS-B aircraft data need a queue that retries failures and parks repeat failures instead of losing them.",
-    role: "I built the queue core: Kafka wrappers, task model, worker, exponential-backoff retries and dead-letter handling. Roan Morgan built the ADS-B producer and live dashboard.",
-    tech: ["Go", "Apache Kafka", "Docker Compose"],
-    result:
-      "Tradeoff: duplicate detection lives in each worker's memory, so it doesn't survive a restart, and a restarted worker can process a task twice.",
-    viewSource: "https://github.com/camdnn/distributed-kafka-taskflow",
-  },
-  {
     slug: "constryke",
     title: "Constryke",
     problem:
       "Real estate wire-fraud emails swap in an attacker's bank details last-minute. Constryke is an AI-driven detector for them.",
-    role: "IrvineHacks 2026 team. I built the fraud checks and IC3-weighted risk scoring; Sawyer Valin and Seth built most of the frontend and the Chrome extension.",
+    role: "IrvineHacks 2026. I built the fraud-detection and scoring engine; Seth wrote the FastAPI server; Sawyer Valin and Seth built most of the frontend and extension.",
     tech: ["Python", "Gemini API", "Next.js", "TypeScript", "Chrome extension"],
     result:
-      "Lesson: with no evaluation set, the risk weights come from FBI IC3 statistics rather than measured accuracy, and the trusted-domain list is fixed.",
+      "Tradeoff: I set the risk weights by hand from FBI IC3 reports, with no evaluation set; 39 tests run synthetic documents from clean to fraudulent.",
     // The site owner's work isn't attributed on `main` (copied, not merged), so link the branch (Q20).
     viewSource: "https://github.com/sawyervalin/irvinehacks2026/tree/pdf-text-parsing",
     commitsUrl: "https://github.com/sawyervalin/irvinehacks2026/commits/pdf-text-parsing/?author=camdnn",
@@ -259,18 +252,6 @@ def is_lookalike_domain(domain: str) -> bool:
         "The lookalike check compares only the name before the first dot, so a hyphenated squat such as firstam-title.com is missed.",
       ],
     },
-  },
-  {
-    slug: "neat-dino",
-    title: "NEAT Dino",
-    problem: "Teach an agent to play the Chrome Dino game with no labeled training data.",
-    role: "A fork of Roan Morgan's dinogameevo. I wrote the NEAT training loop, the game and the sprites.",
-    tech: ["Python", "Pygame", "NEAT"],
-    // Q21: a lesson, not a metric; wording approved (ticket 09).
-    result:
-      "Lesson: evolving structure and weights from a fitness score alone needs no labeled data, but makes the fitness function the main thing to get right.",
-    // The repository is private (Q24); link it once it's public.
-    viewSource: "private",
   },
 ];
 

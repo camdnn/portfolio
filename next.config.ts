@@ -1,15 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The resume moved to a clean URL; keep previously shared links working.
+  // The resume lives at /resume.pdf; keep previously shared URLs working.
   async redirects() {
-    return [
-      {
-        source: "/images/Resume%20-%20Camden%20Mann.pdf",
-        destination: "/camden-mann-resume.pdf",
-        permanent: true,
-      },
-    ];
+    return ["/camden-mann-resume.pdf", "/images/Resume%20-%20Camden%20Mann.pdf"].map((source) => ({
+      source,
+      destination: "/resume.pdf",
+      permanent: true,
+    }));
   },
 };
 
