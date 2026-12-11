@@ -3,6 +3,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
   { label: "Work", href: "/#work" },
+  { label: "Other work", href: "/#other-work" },
   { label: "Contact", href: "/#contact" },
 ];
 

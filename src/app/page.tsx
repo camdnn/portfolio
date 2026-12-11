@@ -1,6 +1,7 @@
 import { PROFILE } from "@/content/profile";
-import { SELECTED_WORK } from "@/content/projects";
+import { OTHER_WORK, SELECTED_WORK } from "@/content/projects";
 import { ProfileLinks } from "@/components/profile-links";
+import { OtherWorkItem } from "@/components/other-work-item";
 import { ProjectCard } from "@/components/project-card";
 
 const heading = "text-4xl md:text-5xl font-bold tracking-tight";
@@ -31,6 +32,20 @@ export default function Page() {
               <ProjectCard key={project.title} project={project} />
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ── Other work ───────────────────────────────────────────────────── */}
+      <section id="other-work" aria-labelledby="other-work-heading" className="py-20 border-t border-line scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-6">
+          <h2 id="other-work-heading" className={`${heading} mb-12`}>
+            Other work
+          </h2>
+          <ul className="divide-y divide-line border-y border-line">
+            {OTHER_WORK.map((entry) => (
+              <OtherWorkItem key={entry.title} entry={entry} />
+            ))}
+          </ul>
         </div>
       </section>
 

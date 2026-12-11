@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, GitCommitHorizontal, Lock } from "lucide-react";
+import { ArrowRight, ExternalLink, GitCommitHorizontal } from "lucide-react";
 import type { Project } from "@/content/projects";
-import { GithubMark } from "./brand-icons";
 import { ContentText } from "./content-text";
 import { TextLink } from "./text-link";
+import { ViewSource } from "./view-source";
 
 const link =
   "inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline focus-visible:underline underline-offset-4";
@@ -12,7 +12,7 @@ const link =
 /** One Selected Work entry: problem, role and result, then its tech and links. */
 export function ProjectCard({ project }: { project: Project }) {
   const { slug, title, problem, role, tech, result, viewSource, liveUrl, commitsUrl, caseStudy } = project;
-  // Names the project for screen reader users, who hear several "View Source" links.
+  // Names the project for screen reader users, who hear the same link text on every card.
   const forTitle = <span className="sr-only"> for {title}</span>;
 
   return (
@@ -40,17 +40,7 @@ export function ProjectCard({ project }: { project: Project }) {
       </ul>
 
       <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 border-t border-line">
-        {viewSource === "private" ? (
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted">
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            Private repo
-          </span>
-        ) : (
-          <TextLink href={viewSource} className={`${link} font-semibold`}>
-            <GithubMark className="h-4 w-4" aria-hidden="true" />
-            View Source{forTitle}
-          </TextLink>
-        )}
+        <ViewSource href={viewSource} title={title} />
         {caseStudy && (
           <Link href={`/work/${slug}`} className={link}>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -2,7 +2,7 @@
 // Kept free of path aliases and runtime imports so the tests can load it
 // directly with Node's type stripping.
 
-import type { CaseStudy, Project } from "./projects";
+import type { CaseStudy, OtherWork, Project } from "./projects";
 
 /** A fact still waiting on the site owner. Renders as a visible "[Needs: …]" label. */
 export type Pending = { needs: string; draft?: string };
@@ -27,6 +27,7 @@ const CARD_BUDGETS = { problem: 20, role: 25, result: 25 } as const;
 const SECTION_BUDGET = 60;
 const EXPLANATION_BUDGET = 80;
 const LIMITATION_BUDGET = 20;
+const OTHER_WORK_BUDGET = 35;
 
 /** Words separated by whitespace; a pending value counts its draft, or nothing without one. */
 function wordCount(value: unknown): number {
@@ -55,11 +56,7 @@ export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
     errors.push(`Selected Work must have 3–5 entries, found ${entries.length}`);
   }
 
-  for (const { title, viewSource } of entries) {
-    if (viewSource === "private") continue;
-    const problem = viewSourceProblem(viewSource);
-    if (problem) errors.push(`"${title}": View Source ${problem}, got "${viewSource}"`);
-  }
+  for (const { title, viewSource } of entries) errors.push(...viewSourceErrors(title, viewSource));
 
   for (const entry of entries) {
     for (const [field, budget] of Object.entries(CARD_BUDGETS) as [keyof typeof CARD_BUDGETS, number][]) {
@@ -73,17 +70,44 @@ export function checkSelectedWork(entries: Entry[], { strict = false } = {}) {
     if (caseStudy) errors.push(...caseStudyProblems(caseStudy).map((p) => `"${title}": Case Study ${p}`));
   }
 
-  if (strict) {
-    for (const entry of entries) {
-      for (const pending of findPending(entry)) {
-        errors.push(`"${entry.title}": pending fact: ${pending.needs}`);
-      }
-    }
+  if (strict) for (const entry of entries) errors.push(...pendingErrors(entry.title, entry));
+
+  throwIfAny(errors);
+}
+
+/** The minimum shape of an Other work entry that the rules inspect. */
+type OtherEntry = Pick<OtherWork, "title" | "line" | "viewSource">;
+
+/**
+ * Throws, listing every violation, if Other work breaks the rules: any View
+ * Source follows the same rule as Selected Work, and no line is over its
+ * word budget. With `strict`, any pending fact is also a violation.
+ */
+export function checkOtherWork(entries: OtherEntry[], { strict = false } = {}) {
+  const errors: string[] = [];
+
+  for (const { title, line, viewSource } of entries) {
+    if (viewSource !== undefined) errors.push(...viewSourceErrors(title, viewSource));
+    errors.push(...overBudget("line", line, OTHER_WORK_BUDGET).map((p) => `"${title}": ${p}`));
+    if (strict) errors.push(...pendingErrors(title, line));
   }
 
-  if (errors.length > 0) {
-    throw new Error(`Content rules failed:\n- ${errors.join("\n- ")}`);
-  }
+  throwIfAny(errors);
+}
+
+/** A violation unless `viewSource` is "private" or a GitHub repository URL. */
+function viewSourceErrors(title: string, viewSource: string): string[] {
+  const problem = viewSource === "private" ? undefined : viewSourceProblem(viewSource);
+  return problem ? [`"${title}": View Source ${problem}, got "${viewSource}"`] : [];
+}
+
+/** A violation for every pending fact inside `value`. */
+function pendingErrors(title: string, value: unknown): string[] {
+  return findPending(value).map((p) => `"${title}": pending fact: ${p.needs}`);
+}
+
+function throwIfAny(errors: string[]) {
+  if (errors.length > 0) throw new Error(`Content rules failed:\n- ${errors.join("\n- ")}`);
 }
 
 // A GitHub file URL pinned to a full commit SHA, anchored to lines L<start>-L<end>.

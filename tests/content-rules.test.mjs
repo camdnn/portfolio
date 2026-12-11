@@ -2,7 +2,7 @@
 // the build, which the build-output tests can't observe.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkSelectedWork, needs } from "../src/content/content-rules.ts";
+import { checkOtherWork, checkSelectedWork, needs } from "../src/content/content-rules.ts";
 
 const PROFILE = "https://github.com/camdnn";
 const entry = (title, viewSource = `https://github.com/camdnn/${title}`) => ({ title, viewSource });
@@ -111,4 +111,28 @@ test("rejects Case Study copy over its word budget", () => {
   }
   assert.throws(over({ excerpt: { ...caseStudy().excerpt, explanation: words(81) } }), /"f": Case Study excerpt explanation has 81 words, over 80/);
   assert.throws(over({ limitations: ["Short.", words(21)] }), /"f": Case Study limitation 2 has 21 words, over 20/);
+});
+
+const other = (title, fields = {}) => ({ title, line: "I did a thing.", ...fields });
+
+test("accepts Other work with a repository link, a private repo or neither", () => {
+  assert.doesNotThrow(() =>
+    checkOtherWork([other("a", { viewSource: "https://github.com/camdnn/a" }), other("b", { viewSource: "private" }), other("c")]),
+  );
+});
+
+test("rejects an Other work View Source that is a profile or not a GitHub URL", () => {
+  assert.throws(() => checkOtherWork([other("p", { viewSource: PROFILE })]), /"p".*profile/);
+  assert.throws(() => checkOtherWork([other("x", { viewSource: "#" })]), /"x".*GitHub/);
+});
+
+test("rejects an Other work line over its word budget", () => {
+  assert.doesNotThrow(() => checkOtherWork([other("w", { line: words(35) })]));
+  assert.throws(() => checkOtherWork([other("w", { line: words(36) })]), /"w": line has 36 words, over 35/);
+});
+
+test("Other work pending facts fail only in strict mode", () => {
+  const pending = [other("d", { line: needs("restaurant count", "I built it.") })];
+  assert.doesNotThrow(() => checkOtherWork(pending));
+  assert.throws(() => checkOtherWork(pending, { strict: true }), /"d".*restaurant count/);
 });

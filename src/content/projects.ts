@@ -1,4 +1,4 @@
-import { checkSelectedWork, type Text } from "./content-rules";
+import { checkOtherWork, checkSelectedWork, type Text } from "./content-rules";
 
 export type Project = {
   /** URL segment for the Case Study page, `/work/<slug>`. */
@@ -31,6 +31,17 @@ export type Media = {
   poster: { src: string; width: number; height: number; alt: string };
   /** An H.264 MP4 (about 720p, faststart, no audio) under 4 MB. */
   video?: { src: string; durationSeconds: number };
+};
+
+/** One line in the Other work list. No Case Study. */
+export type OtherWork = {
+  title: string;
+  /** One short first-person line: what it is and what I did, naming co-developers. */
+  line: Text;
+  /** A public repository or directory, or "private" (shown as a label, never linked); omitted when there is no repository to show. */
+  viewSource?: string;
+  /** A demo shown beside the line; the video loads only when the visitor clicks play. */
+  media?: Required<Media>;
 };
 
 /** A Flagship Project's Case Study. Every field is required; the content rules check none is empty. */
@@ -255,4 +266,43 @@ def is_lookalike_domain(domain: str) -> bool:
   },
 ];
 
+// One line each, in the revised order (spec, Other work). Wording comes from the
+// resume, the earlier verified cards or the site owner's answers.
+export const OTHER_WORK: OtherWork[] = [
+  {
+    title: "Distributed Kafka Taskflow",
+    line: "A Go task queue on Kafka with exponential-backoff retries and dead-letter handling. Team of 2: I built the queue core and worker; Roan Morgan built the ADS-B producer and dashboard.",
+    viewSource: "https://github.com/camdnn/distributed-kafka-taskflow",
+  },
+  {
+    title: "Security Vulnerability Analyzer",
+    line: "Security skills for Claude that find vulnerabilities and can fix them. Team of 2 with Curren Sebastian: I built the evaluation harness that matches the AI's findings to known planted bugs, not the scanner skills.",
+    // eval/ holds the harness (matcher.py and its tests); pinned so the link keeps showing my part.
+    viewSource: "https://github.com/camdnn/security-skills/tree/98e7558f45cc939831d27076954e82448dbc9ef4/eval",
+  },
+  {
+    title: "NEAT Dino",
+    line: "A fork of Roan Morgan's dinogameevo that evolves an agent to play the Chrome Dino game. I wrote the NEAT training loop, the game and the sprites.",
+    // The repository is private (Q24); link it once it's public.
+    viewSource: "private",
+  },
+  {
+    title: "Online Ordering Platform",
+    line: "An online ordering platform for restaurants, shown in the Pretzl demo.",
+    media: {
+      poster: { src: "/images/PretzlDemo-poster.jpg", width: 2986, height: 1766, alt: "Poster frame of the Pretzl ordering demo." },
+      video: { src: "/videos/PretzlDemo.mp4", durationSeconds: 117 },
+    },
+  },
+  {
+    title: "Algebra Learning Platform",
+    line: "At The Codebase, I led 5 developers building an algebra learning platform for the Saddleback College Board of Mathematics, and presented it to the Board.",
+    media: {
+      poster: { src: "/images/MuchoMathDemo-poster.jpg", width: 2986, height: 1766, alt: "Poster frame of the MuchoMath algebra demo." },
+      video: { src: "/videos/MuchoMathDemo.mp4", durationSeconds: 74 },
+    },
+  },
+];
+
 checkSelectedWork(SELECTED_WORK, { strict: Boolean(process.env.STRICT_CONTENT) });
+checkOtherWork(OTHER_WORK, { strict: Boolean(process.env.STRICT_CONTENT) });

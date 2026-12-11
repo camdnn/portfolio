@@ -8,6 +8,10 @@ Camden Mann's personal portfolio site, read by hiring managers and technical int
 The curated set of 3–5 projects featured on the home page, ordered by strength of evidence.
 _Avoid_: Projects, portfolio items, showcase
 
+**Other work**:
+The one-line-each list below Selected Work, for projects that show breadth but don't earn a card or a Case Study.
+_Avoid_: More projects, side projects
+
 **Flagship Project**:
 A Selected Work entry backed by an inspectable repository Camden substantially authored, which earns a Case Study.
 _Avoid_: Featured project, highlight
