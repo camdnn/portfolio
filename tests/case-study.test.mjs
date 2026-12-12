@@ -129,17 +129,31 @@ test("Factory Edge Gateway doesn't mention AI-assisted commits", () => {
 
 const CPS = "/work/calpoly-scheduler";
 
-test("CalPolyScheduler's excerpt is the backtracking schedule generator", () => {
+test("CalPolyScheduler's excerpt is the branch-and-bound top-15 search, pinned at 0e279e6", () => {
   const excerpt = sectionOf(CPS, "Code excerpt");
   const [source] = anchors(excerpt.html).filter((a) => LINE_ANCHORED.test(a.href));
   assert.equal(
     source.href,
-    "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/backend/routes/schedule.js#L131-L154",
+    "https://github.com/camdnn/CalPolySchedule/blob/0e279e6548aebaf9234be73381a9dcb3f01e0e1b/CalPolySchedule/EasyApps/backend/lib/search.js#L92-L127",
   );
-  assert.match(excerpt.text, /function sectionsConflict\(a, b\)/);
-  assert.match(excerpt.text, /function buildSchedules\(groups, idx, current, results, limit\)/);
-  for (const idea of [/course component/, /locked sections/, /100/, /top 15/, /average professor rating/, /miss the best/]) {
+  assert.match(excerpt.text, /const bestRest = new Array\(options\.length \+ 1\)\.fill\(0\);/);
+  assert.match(excerpt.text, /function promising\(i, sum, days\)/);
+  for (const idea of [/lecture or lab/, /top 15/, /professor rating/, /200 ms/]) {
     assert.match(excerpt.text, idea);
+  }
+  assert.doesNotMatch(excerpt.text, /first 100/);
+});
+
+test("CalPolyScheduler says why I built it, as plain copy", () => {
+  const { text } = sectionOf(CPS, "Why it matters");
+  assert.match(text, /overhearing students complain about Cal Poly's official schedule builder while planning registration/);
+  assert.doesNotMatch(text, /\[Needs:/);
+});
+
+test("CalPolyScheduler's What I built covers the scrape, ratings and ingest", () => {
+  const { text } = sectionOf(CPS, "What I built");
+  for (const part of [/all 6 colleges/, /PolyRatings API/, /upsert/, /replaced per term/, /branch-and-bound/]) {
+    assert.match(text, part);
   }
 });
 
@@ -162,9 +176,12 @@ test("CalPolyScheduler's Evidence covers the live site, CI, schema, scrapers and
 
 test("CalPolyScheduler states its known limitations plainly", () => {
   const { text } = sectionOf(CPS, "Known limitations");
-  assert.match(text, /No automated tests/);
-  assert.match(text, /substring match on last name/);
-  assert.match(text, /daily scrape is not currently scheduled/);
+  assert.match(text, /compact-day sort/);
+  assert.match(text, /Lectures and labs aren't linked/);
+  assert.match(text, /CI runs the frontend tests but not the 40 backend tests/);
+  for (const stale of [/No automated tests/, /last name/, /not currently scheduled/, /first 100/]) {
+    assert.doesNotMatch(text, stale);
+  }
 });
 
 test("CalPolyScheduler shows an optimized screenshot with dimensions and alt text", () => {
@@ -200,9 +217,21 @@ test("Constryke's View Source is the site owner's branch, alongside a My commits
 
 test("Constryke separates what the site owner built from what the team built", () => {
   const { text } = sectionOf(CON, "What I built");
-  for (const part of [/ABA routing checksum/, /lookalike-domain/, /FBI IC3/, /PDF/, /behavioral-context/, /39 scenario tests/]) {
+  for (const part of [
+    /fraud-detection and scoring engine/,
+    /risk_scoring\.py/,
+    /ABA checksum/,
+    /wire_pdf_parser\.py/,
+    /domain_verification\.py/,
+    /extraction\//,
+    /routing-number, domain-age and lookalike-domain/,
+    /FBI IC3 business email compromise reports/,
+    /39 scenario tests/,
+    /clean to fraudulent/,
+  ]) {
     assert.match(text, part);
   }
+  assert.match(text, /Seth wrote the FastAPI server/);
   assert.match(text, /Sawyer Valin and Seth built most of the Next\.js frontend and the Chrome extension/);
 });
 
@@ -211,6 +240,7 @@ test("Constryke states its known limitations plainly", () => {
   assert.match(text, /copied into main rather than merged/);
   assert.match(text, /No evaluation set/);
   assert.match(text, /trusted-domain list is fixed/);
+  assert.match(text, /Gemini's JSON format is enforced by the prompt only, not a response schema/);
 });
 
 test("Constryke's demo is a poster with a play button labeled with its duration", () => {

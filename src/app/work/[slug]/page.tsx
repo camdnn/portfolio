@@ -60,7 +60,7 @@ export default async function CaseStudyPage(props: Props) {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Selected Work
         </Link>
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{title}</h1>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight wrap-break-word">{title}</h1>
         <ul aria-label={`Tech used in ${title}`} className="flex flex-wrap gap-1.5">
           {tech.map((t) => (
             <li key={t} className="text-xs px-2.5 py-1 rounded-md font-medium bg-chip text-muted">
@@ -138,7 +138,7 @@ export default async function CaseStudyPage(props: Props) {
           >
             <code className={`language-${excerpt.language}`}>{excerpt.code}</code>
           </pre>
-          <figcaption className="text-sm">
+          <figcaption className="text-sm wrap-anywhere">
             <TextLink href={excerpt.sourceUrl} className={link}>
               {file}, lines {start}–{end}, on GitHub
             </TextLink>

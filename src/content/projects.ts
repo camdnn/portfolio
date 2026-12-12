@@ -128,10 +128,10 @@ export const SELECTED_WORK: Project[] = [
     title: "CalPolyScheduler",
     problem:
       "Cal Poly students piece together a schedule by checking course sections, time conflicts and professor ratings on separate sites.",
-    role: "Solo project. I built the Scrapy scrapers for courses and professor ratings, PostgreSQL schema, Express API with a backtracking conflict-free schedule generator, and React frontend.",
+    role: "Solo project. I built the Scrapy scrapers for courses and professor ratings, PostgreSQL schema, Express API with a branch-and-bound schedule search, and React frontend.",
     tech: ["Python", "Scrapy", "PostgreSQL", "Node.js", "Express", "React", "TypeScript", "Cloudflare"],
     result:
-      "2,500+ users and 15,000+ visits in its first month (source: my site analytics). Tradeoff: it ranks the first 100 schedules found, not the best 100.",
+      "2,500+ users and 15,000+ visits in its first month (source: my site analytics). Tradeoff: the compact-day sort is best-effort, capped at 200 ms.",
     viewSource: "https://github.com/camdnn/CalPolySchedule",
     liveUrl: "https://www.calpolyscheduler.com/",
     flagship: true,
@@ -145,53 +145,67 @@ export const SELECTED_WORK: Project[] = [
     },
     caseStudy: {
       whatItDoes:
-        "Students pick a term and courses, set filters (minimum professor rating, open seats, days, blocked times) and lock sections. The site generates conflict-free schedules ranked by professor rating, on a weekly calendar. Scrapy spiders load course offerings and Polyratings ratings into PostgreSQL; an Express API joins them and generates schedules; a React frontend on Cloudflare Pages calls it.",
+        "Students pick a term and courses, set filters (minimum professor rating, open seats, days, blocked times) and lock sections. The site returns the top conflict-free schedules for the chosen sort (best rating, compact day or fewest days) on a weekly calendar. Scrapy spiders fill PostgreSQL; an Express API generates schedules for a React frontend on Cloudflare Pages.",
+      // The site owner's answer (2026-12-11): complaints they overheard while students planned registration.
       whyItMatters:
-        "Cal Poly students check course sections, time conflicts and professor ratings on separate sites. CalPolyScheduler puts them in one place and checks conflicts for them. It had 2,500+ users and 15,000+ visits in its first month (source: my site analytics).",
+        "I built it after overhearing students complain about Cal Poly's official schedule builder while planning registration. It puts sections, conflicts and professor ratings in one place. It had 2,500+ users and 15,000+ visits in its first month (source: my site analytics).",
       whatIBuilt:
-        "I built all of it, solo: the Scrapy spiders for course offerings and professor ratings, the PostgreSQL schema, the Express API and its backtracking schedule generator, and the React frontend.",
+        "I built all of it, solo: Scrapy spiders that crawl every section across all 6 colleges, ratings from the PolyRatings API, and the PostgreSQL ingest (ratings upserted, offerings replaced per term in one transaction). Then the Express API with its branch-and-bound schedule search, and the React frontend.",
       excerpt: {
-        // Verbatim from the pinned commit (the backtick is escaped); the content rules check the line count matches the anchor.
-        code: `// Two sections conflict when they share a day AND their times overlap
-function sectionsConflict(a, b) {
-  if (!a.days || !b.days || !a.start_time || !b.start_time || !a.end_time || !b.end_time) return false;
-  const aDays = new Set(a.days.split(""));
-  if (!b.days.split("").some((d) => aDays.has(d))) return false;
-  return a.start_time < b.end_time && b.start_time < a.end_time;
-}
-
-// Backtracking combination builder — stops at \`limit\` results
-function buildSchedules(groups, idx, current, results, limit) {
-  // Guardrail: prevents combinatorial explosion from large course sets.
-  if (results.length >= limit) return;
-  // Base case: one choice picked from each group => complete schedule.
-  if (idx === groups.length) { results.push([...current]); return; }
-  for (const section of groups[idx]) {
-    // Add this candidate only if it doesn't overlap existing picks.
-    if (!current.some((s) => sectionsConflict(s, section))) {
-      current.push(section);
-      buildSchedules(groups, idx + 1, current, results, limit);
-      current.pop();
-      if (results.length >= limit) return;
-    }
+        // Verbatim from the pinned commit; the content rules check the line count matches the anchor.
+        code: `  // bestRest[i]: the highest score sum still possible from groups i onward.
+  const bestRest = new Array(options.length + 1).fill(0);
+  for (let i = options.length - 1; i >= 0; i--) {
+    bestRest[i] = bestRest[i + 1] + scoreOf.get(options[i][0]);
   }
-}`,
+
+  const top = []; // best first, at most k
+  let nodes = 0;
+  let truncated = false;
+  let limited = false; // a branch was skipped for lack of discrepancies
+  const picked = [];
+
+  const sameSchedule = (a, b) => a.sections.every((s, i) => s === b.sections[i]);
+
+  function offer(candidate) {
+    if (top.length === k && compare(candidate, top[k - 1]) >= 0) return;
+    // Discrepancy search revisits leaves; a schedule enters the list once.
+    if (top.some((t) => compare(candidate, t) === 0 && sameSchedule(candidate, t))) return;
+    let at = top.length;
+    while (at > 0 && compare(candidate, top[at - 1]) < 0) at--;
+    top.splice(at, 0, candidate);
+    if (top.length > k) top.pop();
+  }
+
+  // False when nothing below this node can make the top k.
+  function promising(i, sum, days) {
+    if (top.length < k) return true;
+    const worst = top[k - 1];
+    const bestScore = (sum + bestRest[i]) / size;
+    if (sort === "rating") return bestScore >= worst.score - EPS;
+    if (sort === "days") {
+      if (days.size !== worst.daysOnCampus) return days.size < worst.daysOnCampus;
+      return bestScore >= worst.score - EPS;
+    }
+    return true;
+  }`,
         language: "javascript",
-        sourceUrl: "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/backend/routes/schedule.js#L131-L154",
+        sourceUrl: "https://github.com/camdnn/CalPolySchedule/blob/0e279e6548aebaf9234be73381a9dcb3f01e0e1b/CalPolySchedule/EasyApps/backend/lib/search.js#L92-L127",
         explanation:
-          "The API groups candidate sections by course component (each lecture, lab or activity is one group) and starts from the student's locked sections. buildSchedules walks the groups depth-first, adding a section only if it doesn't clash, so conflicts are pruned early. It stops at 100 schedules to keep responses predictable, ranks them by average professor rating and returns the top 15. The tradeoff: it keeps the first 100 found, not the best, so it can miss the best-rated schedule.",
+          "Each group holds one lecture or lab's sections; a schedule picks one from each and scores their average professor rating. bestRest[i] is the most the remaining groups could add, so promising() drops a branch once even that can't beat the 15th schedule found. So the rating and fewest-days sorts return the true top 15. The tradeoff: gaps can't be bounded, since a later section can fill one, so the compact-day sort stops at 200 ms with its best so far.",
       },
       evidence: [
         { label: "The live site", href: "https://www.calpolyscheduler.com/" },
-        { label: "CI workflow: frontend lint and build, backend syntax check", href: "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/.github/workflows/ci.yml" },
-        { label: "Database schema: terms, course offerings and professor ratings", href: "https://github.com/camdnn/CalPolySchedule/blob/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/database/setup.sql" },
-        { label: "Scrapers: the course offerings and Polyratings spiders", href: "https://github.com/camdnn/CalPolySchedule/tree/6f319e92d02c7740d411dc71b9392c5771384224/CalPolySchedule/EasyApps/scrapers/scrapers/spiders" },
+        { label: "CI workflow: frontend lint, tests and build, backend syntax check", href: "https://github.com/camdnn/CalPolySchedule/blob/0e279e6548aebaf9234be73381a9dcb3f01e0e1b/.github/workflows/ci.yml" },
+        { label: "Search tests, including a randomized check against brute force", href: "https://github.com/camdnn/CalPolySchedule/blob/0e279e6548aebaf9234be73381a9dcb3f01e0e1b/CalPolySchedule/EasyApps/backend/lib/search.test.js" },
+        { label: "Database schema: terms, course offerings and professor ratings", href: "https://github.com/camdnn/CalPolySchedule/blob/0e279e6548aebaf9234be73381a9dcb3f01e0e1b/CalPolySchedule/EasyApps/database/setup.sql" },
+        { label: "Scrapers: the course offerings and PolyRatings spiders", href: "https://github.com/camdnn/CalPolySchedule/tree/0e279e6548aebaf9234be73381a9dcb3f01e0e1b/CalPolySchedule/EasyApps/scrapers/scrapers/spiders" },
         { label: "Commit history", href: "https://github.com/camdnn/CalPolySchedule/commits/main" },
       ],
       limitations: [
-        "No automated tests: CI lints and builds the frontend and only syntax-checks the backend.",
-        "Professors are matched to ratings by a substring match on last name, so a professor can get another professor's rating.",
-        "The daily scrape is not currently scheduled: its workflow sits in a nested .github directory that GitHub doesn't run.",
+        "Gaps can't be bounded, so the compact-day sort stops after 200 ms and returns the best schedules found.",
+        "Lectures and labs aren't linked yet, so a schedule can pair a lab with another section's lecture.",
+        "CI runs the frontend tests but not the 40 backend tests, including the search.",
       ],
     },
   },
@@ -223,7 +237,7 @@ function buildSchedules(groups, idx, current, results, limit) {
       whyItMatters:
         "In real estate wire fraud, an attacker sends the buyer last-minute wire instructions with their own bank details, often from a lookalike of the title company's domain. Deterministic checks of the routing number and sender domain catch the most common forms without trusting a language model's judgment.",
       whatIBuilt:
-        "I built the detection backend: fraud checks (ABA routing checksum, lookalike-domain detection, domain age, MX and email authentication), risk scoring weighted from FBI IC3 data, the PDF wire parser with Gemini extraction, the behavioral-context layer fusing email and wire signals, and 39 scenario tests. Sawyer Valin and Seth built most of the Next.js frontend and the Chrome extension.",
+        "I built the fraud-detection and scoring engine: risk_scoring.py with the ABA checksum, wire_pdf_parser.py, domain_verification.py and extraction/. I weighted routing-number, domain-age and lookalike-domain checks by hand from FBI IC3 business email compromise reports. 39 scenario tests run synthetic documents, clean to fraudulent. Seth wrote the FastAPI server; Sawyer Valin and Seth built most of the Next.js frontend and the Chrome extension.",
       excerpt: {
         // Verbatim from the pinned commit (the backslash is escaped); the content rules check the line count matches the anchor.
         code: `def aba_checksum_valid(routing: str) -> bool:
@@ -260,6 +274,7 @@ def is_lookalike_domain(domain: str) -> bool:
         "My branches were copied into main rather than merged, so main credits a teammate; View Source links the branch instead.",
         "No evaluation set: risk weights come from FBI IC3 statistics, not measured accuracy on real fraud and wire instructions.",
         "The trusted-domain list is fixed, so a lookalike of a company that isn't on it goes unflagged.",
+        "Gemini's JSON format is enforced by the prompt only, not a response schema.",
         "The lookalike check compares only the name before the first dot, so a hyphenated squat such as firstam-title.com is missed.",
       ],
     },
