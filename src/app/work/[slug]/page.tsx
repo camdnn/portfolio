@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { isPending } from "@/content/content-rules";
 import { SELECTED_WORK, type CaseStudy, type Project } from "@/content/projects";
 import { ClickToPlayVideo } from "@/components/click-to-play-video";
 import { ContentText } from "@/components/content-text";
 import { iconProps } from "@/components/icon-props";
-import { inlineLink, rowLink } from "@/components/link-styles";
+import { inlineLink, linkRow, rowLink } from "@/components/link-styles";
 import { ProjectLinks } from "@/components/project-links";
 import { TechChips } from "@/components/tech-chips";
 import { TextLink } from "@/components/text-link";
@@ -52,6 +52,7 @@ export default async function CaseStudyPage(props: Props) {
   const project = await flagshipFor(props);
   const { title, tech, media, caseStudy } = project;
   const { whatItDoes, whyItMatters, whatIBuilt, excerpt, evidence, limitations } = caseStudy;
+  const next = FLAGSHIPS[(FLAGSHIPS.indexOf(project) + 1) % FLAGSHIPS.length];
   // The content rules guarantee this shape: .../blob/<sha>/<file>#L<start>-L<end>.
   const [, file, start, end] = excerpt.sourceUrl.match(/\/blob\/[0-9a-f]{40}\/([^#]+)#L(\d+)-L(\d+)$/)!;
 
@@ -64,7 +65,7 @@ export default async function CaseStudyPage(props: Props) {
         </Link>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight wrap-break-word">{title}</h1>
         <TechChips tech={tech} title={title} />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className={linkRow}>
           <ProjectLinks project={project} where="case-study" />
         </div>
       </header>
@@ -129,7 +130,7 @@ export default async function CaseStudyPage(props: Props) {
       </Section>
 
       <Section id="evidence" heading="Evidence">
-        <ul className="max-w-prose list-disc pl-6 space-y-2">
+        <ul className="max-w-prose list-disc pl-6 space-y-6">
           {evidence.map(({ label, href }) => (
             <li key={href}>
               <TextLink href={href} className={inlineLink}>
@@ -149,6 +150,18 @@ export default async function CaseStudyPage(props: Props) {
           ))}
         </ul>
       </Section>
+
+      {/* A finish with somewhere to go (docs/ux-rules.md, peak-end rule). Neutral: the header holds the accent. */}
+      <nav aria-label="More case studies" className={`${linkRow} pt-8 border-t border-line`}>
+        <Link href={`/work/${next.slug}`} className={rowLink}>
+          <ArrowRight {...iconProps("medium")} />
+          Next case study: {next.title}
+        </Link>
+        <Link href="/#work" className={rowLink}>
+          <ArrowLeft {...iconProps("medium")} />
+          Back to Selected Work
+        </Link>
+      </nav>
     </article>
   );
 }

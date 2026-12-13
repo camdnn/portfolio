@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Project } from "@/content/projects";
 import { ContentText } from "./content-text";
+import { linkRow } from "./link-styles";
 import { ProjectLinks } from "./project-links";
 import { TechChips } from "./tech-chips";
 
@@ -26,7 +27,7 @@ export function ProjectCard({ project }: { project: Project }) {
 
       <TechChips tech={tech} title={title} />
 
-      <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 border-t border-line">
+      <div className={`${linkRow} mt-auto pt-4 border-t border-line`}>
         <ProjectLinks project={project} where="card" />
       </div>
     </article>

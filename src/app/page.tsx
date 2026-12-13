@@ -1,6 +1,6 @@
 import { PROFILE } from "@/content/profile";
 import { OTHER_WORK, SELECTED_WORK } from "@/content/projects";
-import { hoverUnderline } from "@/components/link-styles";
+import { hitArea, hoverUnderline } from "@/components/link-styles";
 import { ProfileLinks } from "@/components/profile-links";
 import { OtherWorkItem } from "@/components/other-work-item";
 import { ProjectCard } from "@/components/project-card";
@@ -59,7 +59,7 @@ export default function Page() {
           <p>
             <a
               href={`mailto:${PROFILE.email}`}
-              className={`text-xl font-semibold break-all text-accent ${hoverUnderline}`}
+              className={`${hitArea} inline-block text-xl font-semibold break-all text-accent ${hoverUnderline}`}
             >
               {PROFILE.email}
             </a>

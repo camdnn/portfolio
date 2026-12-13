@@ -15,3 +15,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ## Visual design
 
 Follow `docs/ui-rules.md` for every UI change. `tests/ui-rules.test.mjs` enforces the checkable parts (OKLCH tokens, spacing/radius/type scales, one accent per area, `dvh`).
+
+## Behavior (UX)
+
+Follow `docs/ux-rules.md` for every UI change. `tests/ux-rules.test.mjs` enforces the checkable parts (44px touch targets, the Case Study ending).

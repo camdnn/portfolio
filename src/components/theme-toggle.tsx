@@ -24,7 +24,7 @@ function setTheme(next: "light" | "dark") {
 /**
  * A toggle button for the dark theme. The icon is chosen by CSS, so server and
  * client render identical markup; `aria-pressed` is filled in once the theme
- * is known on the client.
+ * is known on the client. It looks 32px square; its hit area extends 8px each way to 48px.
  */
 export function ThemeToggle() {
   const [dark, setDark] = useState<boolean>();
@@ -43,7 +43,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Dark theme"
       aria-pressed={dark}
-      className="p-2 rounded-lg text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg hover:bg-chip focus-visible:bg-chip"
+      className="relative before:absolute before:-inset-2 p-2 rounded-lg text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg hover:bg-chip focus-visible:bg-chip"
     >
       <Sun {...iconProps("medium", "hidden dark:block")} />
       <Moon {...iconProps("medium", "dark:hidden")} />
