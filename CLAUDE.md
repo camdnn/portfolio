@@ -11,3 +11,7 @@ Uses the five default triage labels (`needs-triage`, `needs-info`, `ready-for-ag
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Visual design
+
+Follow `docs/ui-rules.md` for every UI change. `tests/ui-rules.test.mjs` enforces the checkable parts (OKLCH tokens, spacing/radius/type scales, one accent per area, `dvh`).

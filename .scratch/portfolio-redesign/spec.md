@@ -34,7 +34,7 @@ Everything else (Distributed Kafka Taskflow, Security Vulnerability Analyzer, NE
 
 Visual direction:
 
-- The existing warm neutrals plus a single deep-blue accent, used only for links, focus rings and View Source.
+- The existing warm neutrals plus a single deep-blue accent, used only for focus rings and one primary action per area (Resume, each card's View Source, the Case Study's View Source, the Contact email). Other links are neutral. See `docs/ui-rules.md` and `.scratch/ui-rules/spec.md`.
 - Clean type and generous spacing.
 - Motion only on hover and focus, disabled under reduced motion.
 
@@ -164,7 +164,7 @@ Visual direction:
 **Theme**
 - Colors are CSS custom properties on `:root`, with a dark-mode override.
 - The system preference is the default. A pre-paint inline script applies the stored choice, so there's no flash. The toggle persists to `localStorage`, wrapped in try/catch.
-- Accent: `#1E3A8A` light / `#93A8F4` dark.
+- Accent: `#1E3A8A` light / `#93A8F4` dark, declared in OKLCH (`oklch(37.9% 0.1378 265.5)` / `oklch(74.5% 0.1126 271.6)`).
 
 **Motion**
 - CSS transitions on hover and focus only.

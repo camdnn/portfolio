@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image, { getImageProps } from "next/image";
 import { Play } from "lucide-react";
 import type { Media } from "@/content/projects";
+import { iconProps } from "./icon-props";
+import { inlineLink } from "./link-styles";
+import { TextLink } from "./text-link";
 
 type Props = Required<Media> & {
   /** The project the demo shows, for the play button's accessible name. */
@@ -27,9 +30,11 @@ function spoken(s: number) {
  * A poster image with a play button. The <video> element is mounted only after
  * the visitor clicks, so the page loads no video data until they ask for it.
  * The click then starts playback; the video never has the autoplay attribute.
+ * If the file fails to load, a message with a direct link to it replaces the player.
  */
 export function ClickToPlayVideo({ poster, video, title, sizes, priority, className = "" }: Props) {
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -40,6 +45,17 @@ export function ClickToPlayVideo({ poster, video, title, sizes, priority, classN
     // A browser may still refuse to play; the visible controls let the visitor start it.
     el.play().catch(() => {});
   }, [playing]);
+
+  if (failed) {
+    return (
+      <div role="status" className={`flex flex-col items-start gap-2 p-6 bg-chip text-sm ${className}`}>
+        <p className="font-semibold">The demo video of {title} couldn&apos;t load.</p>
+        <TextLink href={video.src} className={inlineLink}>
+          Open the video file
+        </TextLink>
+      </div>
+    );
+  }
 
   if (playing) {
     const { props: posterImage } = getImageProps({ ...poster, sizes });
@@ -53,8 +69,9 @@ export function ClickToPlayVideo({ poster, video, title, sizes, priority, classN
         controls
         playsInline
         preload="none"
+        onError={() => setFailed(true)}
         aria-label={`Demo video of ${title}`}
-        className={`w-full h-auto bg-black ${className}`}
+        className={`w-full h-auto bg-media ${className}`}
       />
     );
   }
@@ -64,15 +81,15 @@ export function ClickToPlayVideo({ poster, video, title, sizes, priority, classN
       type="button"
       onClick={() => setPlaying(true)}
       aria-label={`Play demo video of ${title}, ${spoken(video.durationSeconds)}`}
-      className={`group relative block w-full overflow-hidden ${className}`}
+      className={`group relative block w-full overflow-hidden bg-chip ${className}`}
     >
       <Image src={poster.src} width={poster.width} height={poster.height} alt="" sizes={sizes} priority={priority} className="w-full h-auto" />
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors duration-200 group-hover:bg-black/25 group-focus-visible:bg-black/25"
+        className="absolute inset-0 flex items-center justify-center bg-media/10 transition-colors duration-200 group-hover:bg-media/25 group-focus-visible:bg-media/25"
       >
-        <span className="inline-flex items-center gap-2 rounded-full px-5 py-3 bg-surface text-fg text-sm font-semibold shadow-lg ring-1 ring-line">
-          <Play className="h-4 w-4 fill-current" />
+        <span className="inline-flex items-center gap-2 rounded-xl px-6 py-3 bg-surface text-fg text-sm font-semibold shadow-lg dark:shadow-none ring-1 ring-line">
+          <Play {...iconProps("semibold", "fill-current")} />
           Play demo · {clock(video.durationSeconds)}
         </span>
       </span>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { iconProps } from "./icon-props";
 import { THEME_STORAGE_KEY } from "./theme";
 
 function isDarkTheme() {
@@ -44,8 +45,8 @@ export function ThemeToggle() {
       aria-pressed={dark}
       className="p-2 rounded-lg text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg hover:bg-chip focus-visible:bg-chip"
     >
-      <Sun className="h-4 w-4 hidden dark:block" aria-hidden="true" />
-      <Moon className="h-4 w-4 dark:hidden" aria-hidden="true" />
+      <Sun {...iconProps("medium", "hidden dark:block")} />
+      <Moon {...iconProps("medium", "dark:hidden")} />
     </button>
   );
 }

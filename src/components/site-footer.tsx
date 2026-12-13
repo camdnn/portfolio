@@ -1,4 +1,5 @@
 import { PROFILE } from "@/content/profile";
+import { hoverUnderline } from "./link-styles";
 import { PROFILE_LINKS } from "./profile-links";
 import { TextLink } from "./text-link";
 
@@ -14,7 +15,7 @@ export function SiteFooter() {
             <TextLink
               key={label}
               href={href}
-              className="transition-colors duration-200 hover:text-accent focus-visible:text-accent"
+              className={`transition-colors duration-200 hover:text-fg focus-visible:text-fg ${hoverUnderline}`}
             >
               {label}
             </TextLink>

@@ -1,6 +1,8 @@
 // Reads the static HTML that `next build` prerenders for each route.
 // This is the single test seam for the site: assert only on what a reviewer
 // or assistive technology would observe in the shipped HTML.
+// One exception: tests/ui-rules.test.mjs also reads source (globals.css tokens, and
+// classes in branches the server never renders), because the shipped output can't show them.
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -62,4 +64,9 @@ export function anchors(html) {
 /** The redirects `next build` compiled from next.config, as { source, destination, statusCode }. */
 export function redirects() {
   return JSON.parse(readFileSync(join(NEXT_DIR, "routes-manifest.json"), "utf8")).redirects;
+}
+
+/** Every class name used in `html`'s class attributes. */
+export function classNames(html) {
+  return [...html.matchAll(/\sclass="([^"]*)"/gi)].flatMap(([, value]) => value.split(/\s+/).filter(Boolean));
 }

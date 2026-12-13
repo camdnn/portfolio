@@ -13,8 +13,8 @@ export function OtherWorkItem({ entry }: { entry: OtherWork }) {
   return (
     <li className="py-6 grid gap-4 md:grid-cols-[1fr_360px] md:gap-8 md:items-start">
       <div className="space-y-2">
-        <h3 className="text-lg font-semibold">{title}</h3>
-        <p className="text-sm leading-relaxed">
+        <h3 className="text-xl font-semibold">{title}</h3>
+        <p className="max-w-prose text-sm leading-relaxed">
           <ContentText value={line} />
         </p>
         {viewSource && <ViewSource href={viewSource} title={title} />}
