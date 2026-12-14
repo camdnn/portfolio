@@ -61,8 +61,10 @@ test("Constryke links to the site owner's branch and commits", () => {
 
 test("CalPolyScheduler states its sourced metric and live demo", () => {
   const scheduler = entries().find((e) => e.title === "CalPolyScheduler");
-  assert.match(scheduler.text, /2,500\+ users and 15,000\+ visits in its first month \(source: my site analytics\)/);
+  assert.match(scheduler.text, /2,500\+ users and 15,000\+ visits in its first month \(source: Cloudflare Analytics\)/);
   assert.ok(scheduler.links.some((a) => /^Live site\b/.test(a.text)));
+  assert.match(scheduler.text, /compact-day sort/);
+  assert.doesNotMatch(scheduler.text, /first 100|backtracking/);
 });
 
 test("Factory Edge Gateway names the public demo feed and drops the Pi \"in progress\" sentence", () => {

@@ -1,4 +1,5 @@
 import { PROFILE } from "@/content/profile";
+import { fade, hitArea, hoverUnderline, linkRow } from "./link-styles";
 import { PROFILE_LINKS } from "./profile-links";
 import { TextLink } from "./text-link";
 
@@ -9,12 +10,12 @@ export function SiteFooter() {
         <span>
           © {new Date().getFullYear()} {PROFILE.name}
         </span>
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <div className={`${linkRow} justify-center`}>
           {PROFILE_LINKS.map(({ href, label }) => (
             <TextLink
               key={label}
               href={href}
-              className="transition-colors duration-200 hover:text-accent focus-visible:text-accent"
+              className={`${hitArea} ${fade} hover:text-fg focus-visible:text-fg ${hoverUnderline}`}
             >
               {label}
             </TextLink>

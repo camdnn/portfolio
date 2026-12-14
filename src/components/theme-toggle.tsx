@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { iconProps } from "./icon-props";
+import { fade } from "./link-styles";
+import { pressScale, quick } from "./motion";
 import { THEME_STORAGE_KEY } from "./theme";
 
 function isDarkTheme() {
@@ -21,12 +25,17 @@ function setTheme(next: "light" | "dark") {
 }
 
 /**
- * A toggle button for the dark theme. The icon is chosen by CSS, so server and
- * client render identical markup; `aria-pressed` is filled in once the theme
- * is known on the client.
+ * A toggle button for the dark theme. Until the theme is known on the client, CSS
+ * chooses the icon, so server and client render identical markup and nothing moves
+ * on first paint; `aria-pressed` is filled in then too. After that one icon swaps for
+ * the other: the old one fades out with a blur as the new one settles in, and the
+ * button gives a little under a press (docs/animation-rules.md).
+ * It looks 32px square; its hit area extends 8px each way to 48px.
  */
 export function ThemeToggle() {
   const [dark, setDark] = useState<boolean>();
+  // MotionConfig only drops transforms for reduced motion; drop the blur too, leaving a plain fade.
+  const blur = useReducedMotion() ? "blur(0px)" : "blur(4px)";
 
   useEffect(() => setDark(isDarkTheme()), []);
 
@@ -37,15 +46,34 @@ export function ThemeToggle() {
   }
 
   return (
-    <button
+    <m.button
       type="button"
       onClick={toggle}
       aria-label="Dark theme"
       aria-pressed={dark}
-      className="p-2 rounded-lg text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg hover:bg-chip focus-visible:bg-chip"
+      whileTap={{ scale: pressScale }}
+      transition={quick}
+      className={`relative before:absolute before:-inset-2 p-2 rounded-lg text-muted ${fade} hover:text-fg focus-visible:text-fg hover:bg-chip focus-visible:bg-chip`}
     >
-      <Sun className="h-4 w-4 hidden dark:block" aria-hidden="true" />
-      <Moon className="h-4 w-4 dark:hidden" aria-hidden="true" />
-    </button>
+      {dark === undefined ? (
+        <>
+          <Sun {...iconProps("medium", "hidden dark:block")} />
+          <Moon {...iconProps("medium", "dark:hidden")} />
+        </>
+      ) : (
+        <AnimatePresence mode="popLayout" initial={false}>
+          <m.span
+            key={dark ? "sun" : "moon"}
+            className="block"
+            initial={{ opacity: 0, scale: 0.95, filter: "blur(0px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, filter: blur }}
+            transition={quick}
+          >
+            {dark ? <Sun {...iconProps("medium")} /> : <Moon {...iconProps("medium")} />}
+          </m.span>
+        </AnimatePresence>
+      )}
+    </m.button>
   );
 }

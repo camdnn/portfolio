@@ -5,40 +5,46 @@
  * (unless the visitor chose light) or when the visitor chose dark.
  * The choice is written to <html data-theme> by the pre-paint script in
  * src/components/theme.ts. All text tokens meet WCAG AA on bg and surface.
+ * Colors are OKLCH (docs/ui-rules.md); values match the approved palette.
  */
 :root {
   color-scheme: light;
-  --bg: #f8f7f4;
-  --surface: #ffffff;
-  --chip: #f0eee9;
-  --line: #e8e5df;
-  --fg: #1a1917;
-  --muted: #615e58;
-  --accent: #1e3a8a;
+  --bg: oklch(97.6% 0.0041 91.4);
+  --surface: oklch(100% 0 0);
+  --chip: oklch(94.9% 0.007 88.6);
+  /* Alpha so borders blend into whichever surface they sit on. */
+  --line: oklch(0% 0 0 / 0.08);
+  --fg: oklch(21.4% 0.0042 84.6);
+  --muted: oklch(48.3% 0.0102 84.6);
+  --accent: oklch(37.9% 0.1378 265.5);
+  /* Letterbox behind video, and the poster's hover scrim. */
+  --media: oklch(0% 0 0);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0c0c0b;
-    --surface: #141412;
-    --chip: #1c1b18;
-    --line: #2e2c29;
-    --fg: #f0eee9;
-    --muted: #a19d95;
-    --accent: #93a8f4;
+    --bg: oklch(15.4% 0.0021 106.6);
+    --surface: oklch(19% 0.004 106.8);
+    --chip: oklch(22.2% 0.0059 91.6);
+    --line: oklch(100% 0 0 / 0.12);
+    --fg: oklch(94.9% 0.007 88.6);
+    --muted: oklch(69.7% 0.0124 84.6);
+    --accent: oklch(74.5% 0.1126 271.6);
+    --media: oklch(0% 0 0);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c0c0b;
-  --surface: #141412;
-  --chip: #1c1b18;
-  --line: #2e2c29;
-  --fg: #f0eee9;
-  --muted: #a19d95;
-  --accent: #93a8f4;
+  --bg: oklch(15.4% 0.0021 106.6);
+  --surface: oklch(19% 0.004 106.8);
+  --chip: oklch(22.2% 0.0059 91.6);
+  --line: oklch(100% 0 0 / 0.12);
+  --fg: oklch(94.9% 0.007 88.6);
+  --muted: oklch(69.7% 0.0124 84.6);
+  --accent: oklch(74.5% 0.1126 271.6);
+  --media: oklch(0% 0 0);
 }
 
 /* `dark:` utilities follow the same rule as the tokens above. */
@@ -48,6 +54,27 @@
   }
   @media (prefers-color-scheme: dark) {
     &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Motion tokens (docs/animation-rules.md), mirrored from src/components/motion.ts.
+ * Overriding Tailwind's own --ease-* keeps `ease-out` / `ease-in-out` on the house curves,
+ * and every `transition-*` class defaults to the fast duration and the ease-out curve.
+ */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* Hover styles only where a fine pointer can hover, so they don't stick after a tap. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
       @slot;
     }
   }
@@ -63,6 +90,7 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-media: var(--media);
 }
 
 body {

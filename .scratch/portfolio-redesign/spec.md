@@ -34,7 +34,7 @@ Everything else (Distributed Kafka Taskflow, Security Vulnerability Analyzer, NE
 
 Visual direction:
 
-- The existing warm neutrals plus a single deep-blue accent, used only for links, focus rings and View Source.
+- The existing warm neutrals plus a single deep-blue accent, used only for focus rings and one primary action per area (Resume, each card's View Source, the Case Study's View Source, the Contact email). Other links are neutral. See `docs/ui-rules.md` and `.scratch/ui-rules/spec.md`.
 - Clean type and generous spacing.
 - Motion only on hover and focus, disabled under reduced motion.
 
@@ -131,11 +131,11 @@ Visual direction:
    - Excerpt: `cmd/edge/main.go` L97–L114 at `628192d` (`ProduceSync` → `saveCursor`, including the topic-recreated reconnect). The explanation says why the cursor is saved only after Kafka acknowledges the write.
    - No mention of AI-assisted commits (Q27).
 2. **CalPolyScheduler**: Flagship. Solo. Node.js/Express, PostgreSQL, Python/Scrapy, React. Live site and repo.
-   - Built in response to student complaints about Cal Poly's official schedule builder. [Needs: the specific complaint.]
-   - Metric: "2,500+ users and 15,000+ visits in its first month (source: my site analytics)". It replaces the old "15,000+ users with saved schedules" everywhere.
-   - Excerpt: the backtracking generator in `backend/routes/schedule.js`: one section per lecture or lab, a partial schedule dropped as soon as two sections overlap, the first 100 valid schedules kept, the 15 with the best average professor rating returned.
-   - Limitation: it ranks the first 100 found, which aren't necessarily the best 100.
-   - Scrapy spiders collect every section across all 6 colleges; ratings come from the PolyRatings API; data is upserted into PostgreSQL.
+   - (Resolved 2026-12-11) "I built it after overhearing students complain about Cal Poly's official schedule builder while planning registration." The complaints were overheard, not surveyed, so no specific complaint is named.
+   - Metric: "2,500+ users and 15,000+ visits in its first month (source: Cloudflare Analytics)". It replaces the old "15,000+ users with saved schedules" everywhere.
+   - Excerpt (revised 2026-12-11): the branch-and-bound top-15 search in `backend/lib/search.js` L92–L127 at `0e279e6`: one group per lecture or lab, scored by average professor rating, a branch dropped once it can't beat the 15th schedule, so the rating and fewest-days sorts return the true top 15.
+   - Limitations (revised 2026-12-11): the compact-day sort can't be bounded and stops at a 200 ms budget with its best so far; lectures and labs aren't linked yet; CI doesn't run the 40 backend tests.
+   - Scrapy spiders collect every section across all 6 colleges; ratings come from the PolyRatings API and are upserted into PostgreSQL; class offerings are replaced per term in one transaction.
 3. **Constryke**: Flagship. IrvineHacks 2026, team of 3 with Sawyer Valin and Seth. Python, Gemini, Next.js.
    - Camden built the fraud-detection and scoring engine: `risk_scoring.py` (including the ABA checksum helper), `wire_pdf_parser.py`, `domain_verification.py` and `extraction/`.
    - Gemini pulls bank details, senders and domains from messy text into a set JSON format. Limitation: the format is enforced by the prompt only, not a response schema.
@@ -164,7 +164,7 @@ Visual direction:
 **Theme**
 - Colors are CSS custom properties on `:root`, with a dark-mode override.
 - The system preference is the default. A pre-paint inline script applies the stored choice, so there's no flash. The toggle persists to `localStorage`, wrapped in try/catch.
-- Accent: `#1E3A8A` light / `#93A8F4` dark.
+- Accent: `#1E3A8A` light / `#93A8F4` dark, declared in OKLCH (`oklch(37.9% 0.1378 265.5)` / `oklch(74.5% 0.1126 271.6)`).
 
 **Motion**
 - CSS transitions on hover and focus only.
@@ -235,12 +235,13 @@ Visual direction:
 - Graduating June 2027; seeking SWE and backend internships for Summer 2027.
 - CalPolyScheduler (one word) is the display name; the slug stays `calpoly-scheduler`. No project dates are shown.
 - The Pi now runs the stack (README, `dab396f`), so the "hardware deployment in progress" wording and limitation are removed.
+- (2026-12-11) CalPolySchedule's PRs #8 and #9 replaced the "first 100" generator with a branch-and-bound top-15 search and fixed professor matching. Camden chose to re-pin the excerpt and replace the old limitations (ticket 05).
 - The ABA checksum helper is Camden's (`git blame`: camdnn, `35b3b8e`); main's copy under Seth's name is the copy-not-merge problem already stated.
 
 **Banned Claims** (unsupported; the build's content test rejects them): "sub-millisecond", "78 sections per group", "consistent high scores", "MIT 6.824", "distributed search engine", "containerized worker cluster", "replicates output files", "6 seed URLs", and for the Gateway "hardware abstraction layer", "goroutine per machine" and "race detector".
 
 **Open facts** (rendered as "[Needs: …]"; `STRICT_CONTENT` blocks deploy until filled):
-- The specific complaint students had about Cal Poly's official schedule builder.
+- ~~The specific complaint students had about Cal Poly's official schedule builder.~~ Resolved 2026-12-11: Camden overheard the complaints while students planned registration, and chose wording that names no specific complaint.
 - Online Ordering Platform: is this DART Ordering, and for how many restaurants?
 
 **Content rules.** All Claims must trace to a repository, Camden's resume or Camden's direct answer. These words are banned unless Camden approves them: passionate, innovative, cutting-edge, world-class, "crafting digital experiences", and generic "I build…" statements.

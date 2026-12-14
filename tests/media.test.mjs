@@ -12,8 +12,10 @@ for (const route of ROUTES) {
   });
 }
 
-test("the Constryke demo video is re-encoded under 4 MB, with faststart", () => {
-  const video = readFileSync(new URL("../public/videos/constryke.mp4", import.meta.url));
-  assert.ok(video.length < 4 * 1024 * 1024, `${video.length} bytes`);
-  assert.ok(video.indexOf("moov") < video.indexOf("mdat"), "the moov atom precedes mdat");
-});
+for (const name of ["constryke", "PretzlDemo", "MuchoMathDemo"]) {
+  test(`the ${name} demo video is re-encoded under 4 MB, with faststart`, () => {
+    const video = readFileSync(new URL(`../public/videos/${name}.mp4`, import.meta.url));
+    assert.ok(video.length < 4 * 1024 * 1024, `${video.length} bytes`);
+    assert.ok(video.indexOf("moov") < video.indexOf("mdat"), "the moov atom precedes mdat");
+  });
+}
