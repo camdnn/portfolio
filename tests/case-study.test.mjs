@@ -184,13 +184,17 @@ test("CalPolyScheduler states its known limitations plainly", () => {
   }
 });
 
-test("CalPolyScheduler shows an optimized screenshot with dimensions and alt text", () => {
-  const img = readPage(CPS).match(/<img\s[^>]*>/)?.[0];
-  assert.ok(img, "no <img>");
-  assert.match(img, /alt="[^"]{20,}"/);
+test("CalPolyScheduler's demo is a poster with a play button labeled with its duration", () => {
+  const html = readPage(CPS);
+  const button = html.match(/<button\s[^>]*>[\s\S]*?<\/button>/g)?.find((b) => /aria-label="Play[^"]*demo/.test(b));
+  assert.ok(button, "no play button");
+  assert.match(button, /type="button"/);
+  assert.match(button, /aria-label="[^"]*3 minutes 5 seconds/);
+  const img = button.match(/<img\s[^>]*>/)?.[0];
+  assert.ok(img, "the poster is inside the button");
   assert.match(img, /width="\d+"/);
   assert.match(img, /height="\d+"/);
-  assert.match(img, /src="\/_next\/image\?url=%2Fimages%2Fcalpolyscheduler/, "served through next/image");
+  assert.match(img, /src="\/_next\/image\?url=%2Fimages%2Fcalpolyscheduler-poster/, "poster served through next/image");
 });
 
 const CON = "/work/constryke";

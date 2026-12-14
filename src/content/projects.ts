@@ -137,11 +137,12 @@ export const SELECTED_WORK: Project[] = [
     flagship: true,
     media: {
       poster: {
-        src: "/images/calpolyscheduler.png",
-        width: 1440,
-        height: 920,
-        alt: "The scheduler, branded Mustang Scheduler in this capture, with CSC 307, CSC 321 and CSC 453 selected and their sections locked: one generated schedule lists each section with its professor's rating, a 3.68 average, and a weekly calendar of the class times.",
+        src: "/images/calpolyscheduler-poster.jpg",
+        width: 2608,
+        height: 1654,
+        alt: "Poster frame of the scheduler demo, branded Mustang Scheduler: 15 schedules found for CSC 1001, CSC 3001, CSC 3201 and MATH 1261, sorted by best rating, with Schedule 1 (a 3.82 average) listing each section, its professor's rating and a weekly calendar of the class times.",
       },
+      video: { src: "/videos/calpolyscheduler.mp4", durationSeconds: 185 },
     },
     caseStudy: {
       whatItDoes:
