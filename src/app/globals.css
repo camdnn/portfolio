@@ -59,6 +59,27 @@
   }
 }
 
+/*
+ * Motion tokens (docs/animation-rules.md), mirrored from src/components/motion.ts.
+ * Overriding Tailwind's own --ease-* keeps `ease-out` / `ease-in-out` on the house curves,
+ * and every `transition-*` class defaults to the fast duration and the ease-out curve.
+ */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* Hover styles only where a fine pointer can hover, so they don't stick after a tap. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);

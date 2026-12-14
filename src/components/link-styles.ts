@@ -7,6 +7,13 @@
  */
 export const hitArea = "relative before:absolute before:-inset-3";
 
+/**
+ * Fades a hover or focus color change (docs/animation-rules.md). Every link and button
+ * that changes color uses it, so they all respond alike; the curve and duration come
+ * from the motion tokens in globals.css.
+ */
+export const fade = "transition-colors";
+
 /** A wrapping row of hit-area links: the 24px row gap fits two 12px extensions without overlap. */
 export const linkRow = "flex flex-wrap items-center gap-x-6 gap-y-6";
 
@@ -23,4 +30,4 @@ export const rowLink = `${hitArea} inline-flex items-center gap-2 text-sm font-m
  * A text link: always underlined, faintly until hover or focus. `inline-block` so its
  * hit area covers the whole link when it wraps.
  */
-export const inlineLink = `${hitArea} inline-block underline decoration-fg/30 underline-offset-4 hover:decoration-current focus-visible:decoration-current`;
+export const inlineLink = `${hitArea} ${fade} inline-block underline decoration-fg/30 underline-offset-4 hover:decoration-current focus-visible:decoration-current`;

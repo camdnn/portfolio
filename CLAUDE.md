@@ -19,3 +19,7 @@ Follow `docs/ui-rules.md` for every UI change. `tests/ui-rules.test.mjs` enforce
 ## Behavior (UX)
 
 Follow `docs/ux-rules.md` for every UI change. `tests/ux-rules.test.mjs` enforces the checkable parts (44px touch targets, the Case Study ending).
+
+## Animation
+
+Follow `docs/animation-rules.md` for every transition and interaction. Motion uses the `motion` package (`m.*` inside `LazyMotion`, via `MotionProvider`), with curves and durations from `src/components/motion.ts`, mirrored in `globals.css`. `tests/animation-rules.test.mjs` enforces the checkable parts (tokens in step, ≤300ms, no linear/ease-in, no scale(0), no layout transitions, hover only on fine pointers, reduced motion, consistent colour fades).

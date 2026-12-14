@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hitArea, hoverUnderline } from "./link-styles";
+import { fade, hitArea, hoverUnderline } from "./link-styles";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
@@ -22,7 +22,7 @@ export function SiteHeader() {
                 key={label}
                 href={href}
                 // 8px sideways, not 12px, so links 16px apart on a phone don't overlap.
-                className={`relative before:absolute before:-inset-x-2 before:-inset-y-3 text-sm font-medium text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg ${hoverUnderline}`}
+                className={`relative before:absolute before:-inset-x-2 before:-inset-y-3 text-sm font-medium text-muted ${fade} hover:text-fg focus-visible:text-fg ${hoverUnderline}`}
               >
                 {label}
               </Link>

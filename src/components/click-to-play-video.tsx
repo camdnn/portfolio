@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image, { getImageProps } from "next/image";
 import { Play } from "lucide-react";
+import { m } from "motion/react";
 import type { Media } from "@/content/projects";
 import { iconProps } from "./icon-props";
-import { inlineLink } from "./link-styles";
+import { fade, inlineLink } from "./link-styles";
+import { pressScale, quick } from "./motion";
 import { TextLink } from "./text-link";
 
 type Props = Required<Media> & {
@@ -77,22 +79,30 @@ export function ClickToPlayVideo({ poster, video, title, sizes, priority, classN
   }
 
   return (
-    <button
+    // The press shrinks the pill, not the full-width poster: a 3% jump of a large image reads as a lurch.
+    <m.button
       type="button"
       onClick={() => setPlaying(true)}
+      initial={false}
+      animate="rest"
+      whileTap="pressed"
       aria-label={`Play demo video of ${title}, ${spoken(video.durationSeconds)}`}
       className={`group relative block w-full overflow-hidden bg-chip ${className}`}
     >
       <Image src={poster.src} width={poster.width} height={poster.height} alt="" sizes={sizes} priority={priority} className="w-full h-auto" />
       <span
         aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-center bg-media/10 transition-colors duration-200 group-hover:bg-media/25 group-focus-visible:bg-media/25"
+        className={`absolute inset-0 flex items-center justify-center bg-media/10 ${fade} group-hover:bg-media/25 group-focus-visible:bg-media/25`}
       >
-        <span className="inline-flex items-center gap-2 rounded-xl px-6 py-3 bg-surface text-fg text-sm font-semibold shadow-lg dark:shadow-none ring-1 ring-line">
+        <m.span
+          variants={{ rest: { scale: 1 }, pressed: { scale: pressScale } }}
+          transition={quick}
+          className="inline-flex items-center gap-2 rounded-xl px-6 py-3 bg-surface text-fg text-sm font-semibold shadow-lg dark:shadow-none ring-1 ring-line"
+        >
           <Play {...iconProps("semibold", "fill-current")} />
           Play demo · {clock(video.durationSeconds)}
-        </span>
+        </m.span>
       </span>
-    </button>
+    </m.button>
   );
 }

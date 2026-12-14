@@ -1,5 +1,5 @@
 import { PROFILE } from "@/content/profile";
-import { hitArea, hoverUnderline, linkRow } from "./link-styles";
+import { fade, hitArea, hoverUnderline, linkRow } from "./link-styles";
 import { PROFILE_LINKS } from "./profile-links";
 import { TextLink } from "./text-link";
 
@@ -15,7 +15,7 @@ export function SiteFooter() {
             <TextLink
               key={label}
               href={href}
-              className={`${hitArea} transition-colors duration-200 hover:text-fg focus-visible:text-fg ${hoverUnderline}`}
+              className={`${hitArea} ${fade} hover:text-fg focus-visible:text-fg ${hoverUnderline}`}
             >
               {label}
             </TextLink>
