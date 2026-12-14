@@ -131,7 +131,7 @@ export const SELECTED_WORK: Project[] = [
     role: "Solo project. I built the Scrapy scrapers for courses and professor ratings, PostgreSQL schema, Express API with a branch-and-bound schedule search, and React frontend.",
     tech: ["Python", "Scrapy", "PostgreSQL", "Node.js", "Express", "React", "TypeScript", "Cloudflare"],
     result:
-      "2,500+ users and 15,000+ visits in its first month (source: my site analytics). Tradeoff: the compact-day sort is best-effort, capped at 200 ms.",
+      "2,500+ users and 15,000+ visits in its first month (source: Cloudflare Analytics). Tradeoff: the compact-day sort is best-effort, capped at 200 ms.",
     viewSource: "https://github.com/camdnn/CalPolySchedule",
     liveUrl: "https://www.calpolyscheduler.com/",
     flagship: true,
@@ -148,7 +148,7 @@ export const SELECTED_WORK: Project[] = [
         "Students pick a term and courses, set filters (minimum professor rating, open seats, days, blocked times) and lock sections. The site returns the top conflict-free schedules for the chosen sort (best rating, compact day or fewest days) on a weekly calendar. Scrapy spiders fill PostgreSQL; an Express API generates schedules for a React frontend on Cloudflare Pages.",
       // The site owner's answer (2026-12-11): complaints they overheard while students planned registration.
       whyItMatters:
-        "I built it after overhearing students complain about Cal Poly's official schedule builder while planning registration. It puts sections, conflicts and professor ratings in one place. It had 2,500+ users and 15,000+ visits in its first month (source: my site analytics).",
+        "I built it after overhearing students complain about Cal Poly's official schedule builder while planning registration. It puts sections, conflicts and professor ratings in one place. It had 2,500+ users and 15,000+ visits in its first month (source: Cloudflare Analytics).",
       whatIBuilt:
         "I built all of it, solo: Scrapy spiders that crawl every section across all 6 colleges, ratings from the PolyRatings API, and the PostgreSQL ingest (ratings upserted, offerings replaced per term in one transaction). Then the Express API with its branch-and-bound schedule search, and the React frontend.",
       excerpt: {

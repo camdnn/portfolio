@@ -132,7 +132,7 @@ Visual direction:
    - No mention of AI-assisted commits (Q27).
 2. **CalPolyScheduler**: Flagship. Solo. Node.js/Express, PostgreSQL, Python/Scrapy, React. Live site and repo.
    - (Resolved 2026-12-11) "I built it after overhearing students complain about Cal Poly's official schedule builder while planning registration." The complaints were overheard, not surveyed, so no specific complaint is named.
-   - Metric: "2,500+ users and 15,000+ visits in its first month (source: my site analytics)". It replaces the old "15,000+ users with saved schedules" everywhere.
+   - Metric: "2,500+ users and 15,000+ visits in its first month (source: Cloudflare Analytics)". It replaces the old "15,000+ users with saved schedules" everywhere.
    - Excerpt (revised 2026-12-11): the branch-and-bound top-15 search in `backend/lib/search.js` L92–L127 at `0e279e6`: one group per lecture or lab, scored by average professor rating, a branch dropped once it can't beat the 15th schedule, so the rating and fewest-days sorts return the true top 15.
    - Limitations (revised 2026-12-11): the compact-day sort can't be bounded and stops at a 200 ms budget with its best so far; lectures and labs aren't linked yet; CI doesn't run the 40 backend tests.
    - Scrapy spiders collect every section across all 6 colleges; ratings come from the PolyRatings API and are upserted into PostgreSQL; class offerings are replaced per term in one transaction.

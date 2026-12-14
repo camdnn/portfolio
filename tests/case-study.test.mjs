@@ -159,7 +159,7 @@ test("CalPolyScheduler's What I built covers the scrape, ratings and ingest", ()
 
 test("CalPolyScheduler states its metric exactly, with its source", () => {
   const text = textOf(readPage(CPS));
-  assert.match(text, /2,500\+ users and 15,000\+ visits in its first month \(source: my site analytics\)/);
+  assert.match(text, /2,500\+ users and 15,000\+ visits in its first month \(source: Cloudflare Analytics\)/);
   assert.doesNotMatch(text, /users with saved schedules/);
 });
 
